@@ -1,0 +1,8 @@
+uarc_mission_manager:
+  ros__parameters:
+    # flat list of ENU x,y,z triples (z ignored by the rover)
+    waypoints: [3.5, 0.0, 0.0,   5.5, 3.5, 0.0]
+    target_label: red_target
+    max_speed: 0.5
+    timeout_s: 180.0
+    tolerance: 0.35

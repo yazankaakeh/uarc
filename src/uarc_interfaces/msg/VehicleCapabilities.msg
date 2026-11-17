@@ -1,0 +1,8 @@
+string platform
+bool can_fly
+bool holonomic
+float32 max_linear_speed
+float32 max_vertical_speed
+float32 max_yaw_rate
+float32 min_altitude
+float32 max_altitude

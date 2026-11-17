@@ -1,0 +1,7 @@
+# Start a mission: list of ENU waypoints; optional target label to look for.
+geometry_msgs/Point[] waypoints
+string target_label
+float32 cruise_altitude   # used only by platforms that can fly
+---
+bool accepted
+string message

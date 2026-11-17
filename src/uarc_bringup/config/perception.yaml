@@ -1,0 +1,9 @@
+uarc_perception:
+  ros__parameters:
+    image_topic: /camera/image_raw
+    backend: color          # color (default, no downloads) | yolo (needs local weights)
+    yolo_weights: ''        # e.g. /home/yazan/uarc_ws/models/yolo11n.pt (place manually)
+    target_label: red_target
+    max_width: 640
+    max_rate_hz: 10.0
+    hfov: 1.047

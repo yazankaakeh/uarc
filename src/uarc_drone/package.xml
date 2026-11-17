@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>uarc_drone</name>
+  <version>0.1.0</version>
+  <description>UARC drone adapter: maps high-level goals to PX4 offboard setpoints via uXRCE-DDS (px4_msgs).</description>
+  <maintainer email="yazan@example.com">Yazan Kaaka</maintainer>
+  <license>Apache-2.0</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>uarc_interfaces</exec_depend>
+  <exec_depend>uarc_hardware</exec_depend>
+  <exec_depend>uarc_navigation</exec_depend>
+  <exec_depend>px4_msgs</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

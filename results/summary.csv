@@ -1,0 +1,40 @@
+group,metric,unit,n,mean,median,p95,min,max,src
+ROS 2 latency (one-way est.),64 B payload,ms,500,0.6091018,0.5777,0.9138,0.3136,1.1233,latency/ros2_latency.csv
+ROS 2 latency (one-way est.),1024 B payload,ms,500,0.6017878,0.57475,0.8682,0.363,1.0856,latency/ros2_latency.csv
+ROS 2 latency (one-way est.),65536 B payload,ms,500,0.6631592000000001,0.62015,0.9867,0.379,1.2458,latency/ros2_latency.csv
+ROS 2 latency (one-way est.),921600 B payload,ms,499,12.477648296593186,13.0225,14.5045,0.9062,15.0811,latency/ros2_latency.csv
+Command response (drone),goal -> adapter ack,ms,10,47.620999999999995,47.5,48.04,47.3,48.04,command/drone_20261117_220243.csv
+Command response (drone),goal -> physical motion,ms,10,418.133,398.1,498.25,397.79,498.25,command/drone_20261117_220243.csv
+Command response (rover),goal -> adapter ack,ms,10,27.348000000000003,26.25,47.0,10.8,47.0,command/rover_20261117_215010.csv
+Command response (rover),goal -> physical motion,ms,10,176.82999999999998,177.49,239.54,111.33,239.54,command/rover_20261117_215010.csv
+Perception [color] rover_20261117_215010,detector processing,ms,300,1.9203599999999998,1.8145,3.0,0.968,4.174,perception/rover_20261117_215010.csv
+Perception [color] rover_20261117_215010,image -> detection age (sim clock),ms,300,26.133333333333333,28.0,32.0,12.0,36.0,perception/rover_20261117_215010.csv
+Resources drone_20261117_220243,cpu_total_pct,% (all cores=100*N),312,24.21698717948718,24.2,25.7,22.2,26.7,resources/drone_20261117_220243.csv
+Resources drone_20261117_220243,ram_used_mb,MB,312,920.5304487179487,901.7,1000.3,865.0,1042.5,resources/drone_20261117_220243.csv
+Resources drone_20261117_220243,gpu_mem_mb,MB,312,1469.0,1469.0,1469.0,1469.0,1469.0,resources/drone_20261117_220243.csv
+Resources drone_20261117_220243,gpu_util_pct,%,312,0.03205128205128205,0.0,0.0,0.0,2.0,resources/drone_20261117_220243.csv
+Resources drone_20261117_220243,gz_rtf,x,312,1.0004255616858573,1.0000465021633507,1.0014701581922263,0.9610544689633466,1.1200553755377667,resources/drone_20261117_220243.csv
+Resources drone_20261117_220243,gazebo_cpu_pct,% of 1 core,312,80.17371794871795,79.0,94.0,0.0,100.9,resources/drone_20261117_220243.csv
+Resources drone_20261117_220243,px4_cpu_pct,% of 1 core,312,45.76794871794872,44.9,56.0,0.0,61.1,resources/drone_20261117_220243.csv
+Resources drone_20261117_220243,uarc_nodes_cpu_pct,% of 1 core,312,8.432692307692308,8.0,11.0,0.0,12.0,resources/drone_20261117_220243.csv
+Resources drone_20261117_220243,uarc_nodes_rss_mb,MB,312,171.23365384615383,171.7,172.0,0.0,172.0,resources/drone_20261117_220243.csv
+Resources drone_20261117_220243,gazebo_rss_mb,MB,312,298.3407051282051,299.3,299.3,0.0,299.3,resources/drone_20261117_220243.csv
+Resources rover_20261117_215010,cpu_total_pct,% (all cores=100*N),314,31.812420382165605,29.75,40.8,21.0,42.1,resources/rover_20261117_215010.csv
+Resources rover_20261117_215010,ram_used_mb,MB,314,1099.1503184713376,1079.55,1212.1,1044.7,1266.8,resources/rover_20261117_215010.csv
+Resources rover_20261117_215010,gpu_mem_mb,MB,314,1464.0254777070063,1464.0,1464.0,1464.0,1466.0,resources/rover_20261117_215010.csv
+Resources rover_20261117_215010,gpu_util_pct,%,314,0.044585987261146494,0.0,0.0,0.0,2.0,resources/rover_20261117_215010.csv
+Resources rover_20261117_215010,gz_rtf,x,314,1.0249625619323792,1.0000452520482177,1.1267843686838455,0.5658701101749104,2.8674451780325025,resources/rover_20261117_215010.csv
+Resources rover_20261117_215010,gazebo_cpu_pct,% of 1 core,314,260.87261146496814,262.3,279.6,0.0,341.9,resources/rover_20261117_215010.csv
+Resources rover_20261117_215010,uarc_nodes_cpu_pct,% of 1 core,314,76.93535031847134,78.0,82.0,0.0,87.0,resources/rover_20261117_215010.csv
+Resources rover_20261117_215010,uarc_nodes_rss_mb,MB,314,344.5595541401274,345.6,346.3,0.0,348.7,resources/rover_20261117_215010.csv
+Resources rover_20261117_215010,gazebo_rss_mb,MB,314,580.4703821656051,582.2,584.3,0.0,585.9,resources/rover_20261117_215010.csv
+Missions (drone),success rate,trials,4,1.0,nan,nan,4,4,missions/missions.csv
+Missions (drone),duration (successful),s,4,31.8,32.05,39.9,23.2,39.9,missions/missions.csv
+Missions (rover),success rate,trials,5,1.0,nan,nan,5,5,missions/missions.csv
+Missions (rover),duration (successful),s,5,19.380000000000003,19.6,20.2,18.0,20.2,missions/missions.csv
+Software reuse (SLOC) [proposal_scope],rover: shared/(shared+specific),ratio,1,0.777,nan,nan,641,184,reuse/reuse.csv
+Software reuse (SLOC) [proposal_scope],drone: shared/(shared+specific),ratio,1,0.811,nan,nan,641,149,reuse/reuse.csv
+Software reuse (SLOC) [proposal_scope],overall: shared/(shared+specific),ratio,1,0.658,nan,nan,641,333,reuse/reuse.csv
+Software reuse (SLOC) [with_control_layer],rover: shared/(shared+specific),ratio,1,0.832,nan,nan,984,199,reuse/reuse.csv
+Software reuse (SLOC) [with_control_layer],drone: shared/(shared+specific),ratio,1,0.846,nan,nan,984,179,reuse/reuse.csv
+Software reuse (SLOC) [with_control_layer],overall: shared/(shared+specific),ratio,1,0.722,nan,nan,984,378,reuse/reuse.csv

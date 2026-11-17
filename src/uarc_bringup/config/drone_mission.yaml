@@ -1,0 +1,9 @@
+uarc_mission_manager:
+  ros__parameters:
+    # SAME mission semantics as the rover; z<=0 means "use cruise_altitude"
+    waypoints: [3.5, 0.0, 0.0,   5.5, 3.5, 0.0]
+    target_label: red_target
+    cruise_altitude: 2.5
+    max_speed: 1.5
+    timeout_s: 180.0
+    tolerance: 0.35

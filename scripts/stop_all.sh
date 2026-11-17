@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Stop every UARC / Gazebo / PX4 process, including orphans left when a terminal tab is closed.
+P="ros2 launch uarc_bringup|gz sim|parameter_bridge|rover_adapter|drone_adapter|mission_manager|mode_manager|perception_node|keyboard_teleop|joy_teleop|net_emulator|control_latency|uarc_benchmarks|MicroXRCEAgent|run_drone_sim"
+pkill -f "$P"; pkill -x px4; sleep 2
+pkill -9 -f "$P"; pkill -9 -x px4
+echo "[UARC] stopped all simulation processes"

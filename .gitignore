@@ -1,0 +1,17 @@
+# colcon / ROS build artefacts
+build/
+install/
+log/
+# third-party sources cloned by setup/setup_workspace.sh
+src/external/
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# model weights (download manually, see docs/INSTALLATION.md)
+models/
+*.pt
+*.onnx
+# development runs made before methodology fixes (not reported)
+results_dev/

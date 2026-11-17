@@ -1,0 +1,7 @@
+time,scope,platform,shared_sloc,specific_sloc,reuse_ratio
+2026-11-17T23:13:14,proposal_scope,rover,641,184,0.777
+2026-11-17T23:13:14,proposal_scope,drone,641,149,0.811
+2026-11-17T23:13:14,proposal_scope,overall,641,333,0.658
+2026-11-17T23:13:14,with_control_layer,rover,984,199,0.832
+2026-11-17T23:13:14,with_control_layer,drone,984,179,0.846
+2026-11-17T23:13:14,with_control_layer,overall,984,378,0.722

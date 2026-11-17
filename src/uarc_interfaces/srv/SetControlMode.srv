@@ -1,0 +1,5 @@
+uint8 mode        # ControlMode.MODE_*
+string source
+---
+bool accepted
+string message

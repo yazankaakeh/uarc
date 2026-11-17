@@ -1,0 +1,19 @@
+{
+  "time": "2026-11-17T23:59:40+0300",
+  "environment": "SIMULATION",
+  "host": "DESKTOP-C57RNDD",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "ros_distro": "jazzy",
+  "rmw": "default",
+  "gz": "Gazebo Sim, version 8.15.0",
+  "px4": "v1.17.0",
+  "uarc_git": "",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13650HX",
+  "nproc": 12,
+  "mem_total_gb": 33.7,
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB, 581.86",
+  "tool": "control_latency",
+  "scenario": "remote",
+  "tag": "dev_remote"
+}

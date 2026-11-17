@@ -1,0 +1,4 @@
+trial,final_world_x,final_world_y,goal_x,goal_y,landing_error_m
+drone_trial_220810,5.686,3.629,5.5,3.5,0.226
+drone_trial_220904,5.640,3.679,5.5,3.5,0.227
+drone_trial_220956,5.621,3.635,5.5,3.5,0.181
