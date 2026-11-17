@@ -28,6 +28,37 @@ Resources rover_20261117_215010,gazebo_cpu_pct,% of 1 core,314,260.8726114649681
 Resources rover_20261117_215010,uarc_nodes_cpu_pct,% of 1 core,314,76.93535031847134,78.0,82.0,0.0,87.0,resources/rover_20261117_215010.csv
 Resources rover_20261117_215010,uarc_nodes_rss_mb,MB,314,344.5595541401274,345.6,346.3,0.0,348.7,resources/rover_20261117_215010.csv
 Resources rover_20261117_215010,gazebo_rss_mb,MB,314,580.4703821656051,582.2,584.3,0.0,585.9,resources/rover_20261117_215010.csv
+Supervisory control [drone] drone_estop_20261118_011347,request -> mode change seen,ms,5,3.1,3.3,4.4,1.3,4.4,control/drone_estop_20261118_011347.csv
+Supervisory control [drone] drone_estop_20261118_011347,request -> command at adapter,ms,5,3.2,3.4,4.6,1.3,4.6,control/drone_estop_20261118_011347.csv
+Supervisory control [drone] drone_estop_20261118_011347,request -> vehicle response,ms,5,281.62,301.5,301.8,251.6,301.8,control/drone_estop_20261118_011347.csv
+Supervisory control [drone] drone_estop_20261118_011347,violations (sum),count,5,0,nan,nan,0,0,control/drone_estop_20261118_011347.csv
+Supervisory control [drone] drone_override_20261118_011347,request -> mode change seen,ms,5,2.48,2.2,3.7,2.0,3.7,control/drone_override_20261118_011347.csv
+Supervisory control [drone] drone_override_20261118_011347,request -> command at adapter,ms,5,1.64,1.5,2.7,1.1,2.7,control/drone_override_20261118_011347.csv
+Supervisory control [drone] drone_override_20261118_011347,request -> vehicle response,ms,5,1092.1,1131.8,1132.2,1032.0,1132.2,control/drone_override_20261118_011347.csv
+Supervisory control [drone] drone_override_20261118_011347,violations (sum),count,5,0,nan,nan,0,0,control/drone_override_20261118_011347.csv
+Supervisory control [rover] estop_20261118_005603,request -> mode change seen,ms,10,5.59,4.65,12.3,2.7,12.3,control/estop_20261118_005603.csv
+Supervisory control [rover] estop_20261118_005603,request -> command at adapter,ms,10,5.64,4.75,12.6,2.1,12.6,control/estop_20261118_005603.csv
+Supervisory control [rover] estop_20261118_005603,request -> vehicle response,ms,10,284.97,287.8,398.0,166.4,398.0,control/estop_20261118_005603.csv
+Supervisory control [rover] estop_20261118_005603,violations (sum),count,10,0,nan,nan,0,0,control/estop_20261118_005603.csv
+Supervisory control [rover] override_20261118_005603,request -> mode change seen,ms,10,3.38,3.35,5.8,1.5,5.8,control/override_20261118_005603.csv
+Supervisory control [rover] override_20261118_005603,request -> command at adapter,ms,10,2.0300000000000002,1.9,3.3,0.9,3.3,control/override_20261118_005603.csv
+Supervisory control [rover] override_20261118_005603,request -> vehicle response,ms,10,85.72999999999999,77.85,192.5,39.5,192.5,control/override_20261118_005603.csv
+Supervisory control [rover] override_20261118_005603,violations (sum),count,10,0,nan,nan,0,0,control/override_20261118_005603.csv
+Supervisory control [rover] remote_d0_j0_l0_20261118_010149,request -> command at adapter,ms,10,2.84,2.3499999999999996,6.9,1.5,6.9,control/remote_d0_j0_l0_20261118_010149.csv
+Supervisory control [rover] remote_d0_j0_l0_20261118_010149,request -> vehicle response,ms,10,136.16,136.3,201.4,79.2,201.4,control/remote_d0_j0_l0_20261118_010149.csv
+Supervisory control [rover] remote_d0_j0_l0_20261118_010149,violations (sum),count,10,0,nan,nan,0,0,control/remote_d0_j0_l0_20261118_010149.csv
+Supervisory control [rover] remote_d200_j50_l0_20261118_010149,request -> command at adapter,ms,10,206.34,205.8,249.2,163.3,249.2,control/remote_d200_j50_l0_20261118_010149.csv
+Supervisory control [rover] remote_d200_j50_l0_20261118_010149,request -> vehicle response,ms,10,350.15,348.55,465.9,266.1,465.9,control/remote_d200_j50_l0_20261118_010149.csv
+Supervisory control [rover] remote_d200_j50_l0_20261118_010149,violations (sum),count,10,0,nan,nan,0,0,control/remote_d200_j50_l0_20261118_010149.csv
+Supervisory control [rover] remote_d50_j10_l0_20261118_010149,request -> command at adapter,ms,10,55.94,57.7,61.3,45.2,61.3,control/remote_d50_j10_l0_20261118_010149.csv
+Supervisory control [rover] remote_d50_j10_l0_20261118_010149,request -> vehicle response,ms,10,204.05,191.3,297.7,126.6,297.7,control/remote_d50_j10_l0_20261118_010149.csv
+Supervisory control [rover] remote_d50_j10_l0_20261118_010149,violations (sum),count,10,0,nan,nan,0,0,control/remote_d50_j10_l0_20261118_010149.csv
+Supervisory control [rover] remote_d50_j10_l10_20261118_010149,request -> command at adapter,ms,10,53.42,54.2,61.4,43.1,61.4,control/remote_d50_j10_l10_20261118_010149.csv
+Supervisory control [rover] remote_d50_j10_l10_20261118_010149,request -> vehicle response,ms,10,224.1,233.10000000000002,278.5,104.9,278.5,control/remote_d50_j10_l10_20261118_010149.csv
+Supervisory control [rover] remote_d50_j10_l10_20261118_010149,violations (sum),count,10,0,nan,nan,0,0,control/remote_d50_j10_l10_20261118_010149.csv
+Supervisory control [rover] remote_d50_j10_l30_20261118_010149,request -> command at adapter,ms,10,60.52,51.85,111.2,42.2,111.2,control/remote_d50_j10_l30_20261118_010149.csv
+Supervisory control [rover] remote_d50_j10_l30_20261118_010149,request -> vehicle response,ms,10,198.69,188.45,293.2,147.3,293.2,control/remote_d50_j10_l30_20261118_010149.csv
+Supervisory control [rover] remote_d50_j10_l30_20261118_010149,violations (sum),count,10,0,nan,nan,0,0,control/remote_d50_j10_l30_20261118_010149.csv
 Missions (drone),success rate,trials,4,1.0,nan,nan,4,4,missions/missions.csv
 Missions (drone),duration (successful),s,4,31.8,32.05,39.9,23.2,39.9,missions/missions.csv
 Missions (rover),success rate,trials,5,1.0,nan,nan,5,5,missions/missions.csv

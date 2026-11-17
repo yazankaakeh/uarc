@@ -26,18 +26,20 @@ case "$MODE" in
     sleep 2; ros2 service call /uarc/set_mission uarc_interfaces/srv/SetMission \
       "{waypoints: [{x: 3.5, y: 0.0, z: 0.0}, {x: 5.5, y: 3.5, z: 0.0}], target_label: red_target, cruise_altitude: 2.5}"
     wait $L ;;
-  control)
+  control|remote)
     # supervisory-control experiments on the running sim (rover or drone): E-STOP, override, remote link sweep
-    for SC in estop override; do
+    [ "$MODE" == remote ] || for SC in estop override; do
       ros2 run uarc_benchmarks control_latency --ros-args -p scenario:=$SC -p trials:=$N -p tag:="${SC}_${TS}"
     done
     for CFG in "0 0 0" "50 10 0" "200 50 0" "50 10 10" "50 10 30"; do
       set -- $CFG
+      pkill -f "uarc_benchmarks/net_emulator" || true; sleep 1      # `ros2 run` children survive killing the wrapper
       ros2 run uarc_benchmarks net_emulator --ros-args -p delay_ms:=$1.0 -p jitter_ms:=$2.0 -p loss_pct:=$3.0 &
       NE=$!; sleep 2
+      [ "$(pgrep -fc 'uarc_benchmarks/net_emulator')" -eq 1 ] || { echo "[FAIL] expected exactly one net_emulator"; exit 1; }
       ros2 run uarc_benchmarks control_latency --ros-args -p scenario:=remote -p trials:=$N \
         -p tag:="remote_d$1_j$2_l$3_${TS}"
-      kill $NE; sleep 1
+      kill $NE || true; pkill -f "uarc_benchmarks/net_emulator" || true; sleep 1
     done ;;
   reuse)
     python3 ~/uarc_ws/scripts/compute_reuse.py ;;

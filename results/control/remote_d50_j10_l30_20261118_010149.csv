@@ -1,0 +1,11 @@
+tag,platform,scenario,trial,t_mode_ms,t_cmd_ms,t_response_ms,violations
+remote_d50_j10_l30_20261118_010149,rover,remote,0,nan,98.7,293.2,0
+remote_d50_j10_l30_20261118_010149,rover,remote,1,nan,111.2,197.8,0
+remote_d50_j10_l30_20261118_010149,rover,remote,2,nan,51.7,247.4,0
+remote_d50_j10_l30_20261118_010149,rover,remote,3,nan,47.9,149.0,0
+remote_d50_j10_l30_20261118_010149,rover,remote,4,nan,42.2,147.3,0
+remote_d50_j10_l30_20261118_010149,rover,remote,5,nan,48.8,247.7,0
+remote_d50_j10_l30_20261118_010149,rover,remote,6,nan,45.1,148.1,0
+remote_d50_j10_l30_20261118_010149,rover,remote,7,nan,52.0,198.3,0
+remote_d50_j10_l30_20261118_010149,rover,remote,8,nan,55.4,179.1,0
+remote_d50_j10_l30_20261118_010149,rover,remote,9,nan,52.2,179.0,0

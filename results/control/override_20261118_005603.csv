@@ -1,0 +1,11 @@
+tag,platform,scenario,trial,t_mode_ms,t_cmd_ms,t_response_ms,violations
+override_20261118_005603,rover,override,0,4.4,1.8,92.7,0
+override_20261118_005603,rover,override,1,5.8,3.3,52.9,0
+override_20261118_005603,rover,override,2,1.5,1.1,88.7,0
+override_20261118_005603,rover,override,3,4.9,2.8,39.5,0
+override_20261118_005603,rover,override,4,3.2,2.2,192.5,0
+override_20261118_005603,rover,override,5,3.5,1.9,105.8,0
+override_20261118_005603,rover,override,6,1.6,0.9,105.7,0
+override_20261118_005603,rover,override,7,2.6,1.9,67.0,0
+override_20261118_005603,rover,override,8,3.9,2.5,56.5,0
+override_20261118_005603,rover,override,9,2.4,1.9,56.0,0
