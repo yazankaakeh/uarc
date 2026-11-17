@@ -22,7 +22,15 @@ def generate_launch_description():
     perception = Node(package='uarc_perception', executable='perception_node', output='screen',
                       condition=IfCondition(LaunchConfiguration('perception')),
                       parameters=[os.path.join(bring, 'config', 'perception.yaml'),
-                                  {'image_topic': LaunchConfiguration('image_topic')}])
+                                  {'image_topic': LaunchConfiguration('image_topic'), 'hfov': 1.74}])
+    # PX4 x500_mono_cam camera (Gazebo) -> ROS 2; /clock for sim-time latency measurement
+    cam_bridge = Node(package='ros_gz_bridge', executable='parameter_bridge', name='uarc_drone_cam_bridge',
+                      condition=IfCondition(LaunchConfiguration('perception')), output='screen',
+                      arguments=['/world/default/model/x500_mono_cam_0/link/camera_link/sensor/imager/image'
+                                 '@sensor_msgs/msg/Image[gz.msgs.Image',
+                                 '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'],
+                      remappings=[('/world/default/model/x500_mono_cam_0/link/camera_link/sensor/imager/image',
+                                   LaunchConfiguration('image_topic'))])
     mode = Node(package='uarc_core', executable='mode_manager', output='screen',
                 parameters=[{'initial_mode': PythonExpression(
                     ["'AUTONOMOUS' if '", LaunchConfiguration('mission'), "' == 'true' else '", LaunchConfiguration('initial_mode'), "'"])}])
@@ -31,5 +39,5 @@ def generate_launch_description():
         DeclareLaunchArgument('mission', default_value='false'),
         DeclareLaunchArgument('perception', default_value='false'),
         DeclareLaunchArgument('image_topic', default_value='/drone/camera/image_raw'),
-        drone, mission, mode, perception,
+        drone, mission, mode, perception, cam_bridge,
     ])

@@ -75,3 +75,12 @@ def test_entering_manual_cancels_autonomous_goal():
     a.request(AUTONOMOUS, 't', 0.0)
     _, _, out = a.request(MANUAL, 'local:kb', 1.0)
     assert ('goal', CMD_HOLD) in out
+
+
+def test_remote_cannot_switch_mode_while_local_connected_even_in_hold():
+    a = ModeArbiter(can_fly=False, teleop_timeout=0.5)
+    a.teleop_velocity(LOCAL, Z, 0.0)                               # local heartbeat, HOLD mode
+    assert not a.request(AUTONOMOUS, 'remote:x', 0.2)[0]
+    assert a.request(HOLD, 'remote:x', 0.25)[0] and a.request(ESTOP, 'remote:x', 0.3)[0]
+    assert a.request(HOLD, 'remote:x', 0.35)[0]
+    assert a.request(AUTONOMOUS, 'remote:x', 2.0)[0]               # local gone -> allowed

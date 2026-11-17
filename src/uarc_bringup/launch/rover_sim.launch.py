@@ -7,7 +7,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
-                            IncludeLaunchDescription)
+                            IncludeLaunchDescription, OpaqueFunction)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
@@ -36,10 +36,19 @@ def generate_launch_description():
                  parameters=[use_sim_time, {'odom_topic': PythonExpression(
                      ["'/ground_truth/odom' if '", LaunchConfiguration('localization'),
                       "' == 'ground_truth' else '/odom'"])}])
-    perception = Node(package='uarc_perception', executable='perception_node', output='screen',
-                      condition=IfCondition(LaunchConfiguration('perception')),
-                      parameters=[os.path.join(bring, 'config', 'perception.yaml'), use_sim_time,
-                                  {'backend': LaunchConfiguration('backend')}])
+    def perception_node(context):
+        # YOLO lives in the UARC venv (~/uarc_ws/.venv); expose its site-packages only to this node
+        backend = LaunchConfiguration('backend').perform(context)
+        env = {}
+        venv_site = os.path.expanduser('~/uarc_ws/.venv/lib/python3.12/site-packages')
+        if backend == 'yolo' and os.path.isdir(venv_site):
+            env['PYTHONPATH'] = venv_site + os.pathsep + os.environ.get('PYTHONPATH', '')
+        return [Node(package='uarc_perception', executable='perception_node', output='screen',
+                     condition=IfCondition(LaunchConfiguration('perception')), additional_env=env,
+                     parameters=[os.path.join(bring, 'config', 'perception.yaml'), use_sim_time,
+                                 {'backend': backend,
+                                  'yolo_weights': LaunchConfiguration('yolo_weights').perform(context)}])]
+    perception = OpaqueFunction(function=perception_node)
     mission = Node(package='uarc_core', executable='mission_manager', output='screen',
                    parameters=[os.path.join(bring, 'config', 'rover_mission.yaml'), use_sim_time,
                                {'auto_start': LaunchConfiguration('mission')}])
@@ -52,6 +61,7 @@ def generate_launch_description():
         DeclareLaunchArgument('mission', default_value='false', description='auto-start demo mission'),
         DeclareLaunchArgument('perception', default_value='true'),
         DeclareLaunchArgument('backend', default_value='color', description='color | yolo'),
+        DeclareLaunchArgument('yolo_weights', default_value=os.path.expanduser('~/uarc_ws/models/yolo11n.pt')),
         DeclareLaunchArgument('localization', default_value='ground_truth',
                               description='ground_truth | wheel_odom'),
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.join(sim, 'models')),

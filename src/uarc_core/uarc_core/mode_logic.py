@@ -12,8 +12,8 @@ Modes
                 Link watchdog on the active channel: stale heartbeat -> zero velocity + HOLD.
   HOLD       -> nothing passes; HOLD goal sent once on entry.
   ESTOP      -> nothing passes; STOP (ground) / LAND (air, PX4-managed) re-sent; leave only via HOLD.
-Mode requests: REMOTE may not take MANUAL/AUTONOMOUS while the LOCAL operator is connected
-and in control; ESTOP and HOLD are accepted from every source.
+Mode requests: REMOTE may not switch to MANUAL/AUTONOMOUS while the LOCAL operator is connected
+(fresh heartbeat), in any mode; ESTOP and HOLD are accepted from every source.
 Wired vs wireless is transport only: the arbiter just sees message freshness per channel.
 """
 from dataclasses import dataclass
@@ -84,8 +84,7 @@ class ModeArbiter:
         cur = self.s.mode
         if cur == ESTOP and mode not in (ESTOP, HOLD):
             return False, 'ESTOP latched: switch to HOLD first (deliberate reset)', []
-        if (ch == REMOTE and mode in (MANUAL, AUTONOMOUS) and self.s.mode == MANUAL
-                and self.s.active == LOCAL and self.fresh(LOCAL, now)):
+        if ch == REMOTE and mode in (MANUAL, AUTONOMOUS) and self.fresh(LOCAL, now):
             return False, 'rejected: LOCAL operator is connected and has priority over REMOTE', []
         active = {MANUAL: ch, AUTONOMOUS: 'auto'}.get(mode, 'none')
         out = self._enter(mode, source, active, f'{NAMES[cur]} -> {NAMES[mode]} by {source}', now)

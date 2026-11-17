@@ -3,7 +3,7 @@
 scenario:=estop     MANUAL(local) driving -> /uarc/estop at t0 (operator keeps commanding).
                     t_mode: ControlMode=ESTOP seen | t_cmd: STOP(ground)/LAND(air) on /uarc/motion_goal
                     t_response: rover |v|<0.05 m/s ; drone descending (vz < -0.2 m/s)
-                    violations: non-zero /uarc/velocity_cmd forwarded after ESTOP (must be 0)
+                    violations: non-zero /uarc/velocity_cmd forwarded >100 ms after STOP/LAND (must be 0)
 scenario:=override  AUTONOMOUS GOTO in progress -> LOCAL operator input (yaw only) at t0.
                     t_mode: MANUAL/local seen | t_cmd: operator command forwarded on /uarc/velocity_cmd
                     t_response: horizontal speed below threshold (autonomous motion stopped)
@@ -86,7 +86,10 @@ class ControlLatency(Node):
     def _vel_out(self, v):
         if self.t0 is None:
             return
-        if self.sc == 'estop' and 'mode' in self.rec and (abs(v.linear.x) > 1e-3 or abs(v.yaw_rate) > 1e-3):
+        # violation = non-zero command forwarded more than 100 ms after the E-STOP reached the
+        # adapter (STOP/LAND seen); earlier ones can be messages already in flight on another topic
+        if self.sc == 'estop' and 'cmd' in self.rec and self._ms() - self.rec['cmd'] > 100.0 \
+                and (abs(v.linear.x) > 1e-3 or abs(v.yaw_rate) > 1e-3):
             self.viol += 1
         if self.sc == 'override' and 'cmd' not in self.rec and abs(v.yaw_rate - 0.5) < 1e-3:
             self.rec['cmd'] = self._ms()
