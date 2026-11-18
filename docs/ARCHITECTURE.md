@@ -40,6 +40,17 @@ the drone adapter, using shared helpers in `uarc_navigation.geometry`.
 | AUTONOMOUS | mission manager + perception (AI) | go-to-goal + avoidance | PX4 offboard position setpoints |
 | E-STOP | nobody (latched) | immediate stop | **LAND**. Cutting motors in the air would be a crash |
 
+**Command sources and priority:** `E-STOP (any source) > LOCAL operator > REMOTE operator > AUTONOMOUS`.
+* Topics: `/uarc/teleop/local/{velocity,goal}` and `/uarc/teleop/remote/{velocity,goal}`. The legacy `/uarc/teleop/*` is treated as local.
+* **Operator override:** a non-zero LOCAL input during AUTONOMOUS switches to MANUAL(local) immediately.
+  REMOTE input does not override (parameter `remote_override`, default false).
+* LOCAL takes control from REMOTE on its first non-zero input. REMOTE is ignored while LOCAL is the
+  active, connected channel.
+* While the LOCAL operator is connected (fresh heartbeat), REMOTE requests for MANUAL/AUTONOMOUS
+  are rejected in every mode. HOLD and E-STOP are accepted from anyone.
+* `/uarc/control_mode` reports `mode`, `source`, `active_source`, `teleop_link_ok` and `reason`.
+* The remote link can be degraded with `uarc_benchmarks net_emulator` (delay, jitter, loss, outage).
+
 Rules: entering MANUAL first sends HOLD, so an autonomous goal never keeps running. Leaving
 MANUAL sends zero velocity. The mission **pauses** (keeps its state) outside AUTONOMOUS and
 **resumes** when AUTONOMOUS returns. E-STOP can only be left through HOLD (a deliberate reset).

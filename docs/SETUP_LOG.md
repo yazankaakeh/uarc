@@ -42,6 +42,13 @@
 | 12 | Shared mission re-sent TAKEOFF every 0.1 s (mm-level position jitter looked like a new goal), and the drone adapter restarted its arming countdown each time, so it never armed | Takeoff xy is latched once in the mission FSM. Repeated TAKEOFF in OFFBOARD only updates altitude. Unit test added |
 | 13 | Drone landed 0.64 m from the last waypoint (LAND sent while moving at about 1.5 m/s) | Flying platforms hold over the last waypoint until speed < 0.2 m/s, then LAND. Error now 0.18–0.23 m |
 | 14 | Mission logger accepted a latched "DONE" from the previous run (2 bogus rover rows) | Rows deleted. The logger now only accepts the end of a mission whose `t_start` it saw running. Trial script waits for the old processes to exit |
+| 17 | `sync.sh` copied a stale source tree over the repo and silently reverted the strict local>remote priority rule (GitHub commit 1 had the old rule) | Retired `sync.sh` and the stale copy. The repo `~/uarc_ws` is the single source of truth, updated via `deploy.sh` bundles with md5 checks. Fixed in commit 2 |
+| 18 | Quick override/E-STOP checks ran while **orphaned nodes** from a closed GUI session (old code) were still alive | Results discarded (`results_dev/`). `scripts/stop_all.sh` now runs automatically at the start of `run_rover_sim.sh` / `run_drone_sim.sh` |
+| 19 | Remote-link sweep: `kill $!` stops the `ros2 run` wrapper but not the node, so a 0 ms emulator kept forwarding during the 50 ms configuration (impossible 2.4 ms result) | `pkill -f uarc_benchmarks/net_emulator` between configurations, plus an assertion that exactly one emulator is running. Contaminated CSVs moved to `results_dev/` and the sweep was re-run |
+| 20 | `pkill` returning 1 aborted `run_benchmarks.sh` under `set -e` | `|| true` |
+| 21 | `stop_all.sh` matched `run_drone_sim` and killed the script that called it | Pattern no longer matches the run scripts |
+| 22 | Keyboard teleop: arrow keys split across reads in Windows Terminal (`unknown key 'b'`), and commands were only sent with the 10 Hz heartbeat | Escape-sequence state machine. Arrows set speeds directly. Commands are sent immediately on key press. Arabic layout accepted |
+| 23 | PX4 SITL refused to start (`gz_bridge: Task already running`) after a killed run | Stale `/tmp/px4-sock-*`, `/tmp/px4_lock-*`. Removed by `stop_all.sh` when no px4 is running |
 | 16 | Switching AUTONOMOUS → MANUAL left the mission's GOTO active in the adapter, so the robot kept driving | Entering MANUAL now sends HOLD first. Unit test added |
 | 15 | Gazebo sensors render on **llvmpipe (CPU)** by default in WSL (gz about 256% CPU, GPU 0%) | Documented trade-off: `GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA` → gz about 65% CPU, GPU 10%, but camera 2.6 Hz instead of 7.5 Hz. Default kept as software rendering |
 
@@ -69,12 +76,15 @@
 | Control modes (drone) | PASS | MANUAL: teleop TAKEOFF to 2.49 m. Forward 1 m/s along heading. Link loss → brake + hover. Yaw left 1.07 rad, then forward along the new heading (59°). Teleop LAND → disarmed |
 | Unit tests | 21/21 PASS | adds 5 mode-arbiter tests |
 
+| AI venv | PASS | torch 2.11.0+cu128, `cuda=True` on RTX 3050 6GB (5.0 GiB free), GPU matmul OK, numpy 1.26.4, ultralytics 8.4.215, cv2 4.11.0. Importable from ROS's system Python via PYTHONPATH without breaking cv_bridge |
+| YOLO11n inference | PASS | `models/yolo11n.pt` (5.6 MB, sha256 0ebbc80d…44ee1, downloaded explicitly). GPU 320 px median 19.9 ms, GPU 640 px 45.1 ms, CPU 320 px 31.3 ms (300 frames each) |
+| Drone camera + shared perception | PASS | `gz_x500_mono_cam`, `/drone/camera/image_raw` ~5.6 Hz (1280×960 rendered on CPU). `red_target` detected (conf 1.0). Mission 2/2, `target_found=True`, landing (5.62, 3.63) |
+| Gazebo GUI (WSLg) | PASS | Opened by the user, RTF ≈ 100 %, rover driven with keyboard teleop |
+| Official supervisory-control experiments | PASS | see EXPERIMENTS.md (0 violations in all 85 trials) |
+
 ## Not done / limitations
 | Item | Status | Why / next step |
 |---|---|---|
-| AI venv (PyTorch CUDA + ultralytics) | NOT TESTED | `setup_ai.sh` is ready. It downloads about 2.5 GB of wheels, about 80 min on the measured 0.5 MB/s link. Run it when the connection is better. The GPU is visible in WSL (`nvidia-smi` OK) |
-| YOLO inference latency | NOT TESTED | Depends on the above plus a manually placed nano checkpoint |
-| Drone target recognition | NOT TESTED | The default `x500` has no camera. Use `gz_x500_mono_cam` and bridge its image to `/drone/camera/image_raw` |
-| Gazebo GUI (WSLg) | NOT TESTED interactively | Tests ran headless. `WAYLAND_DISPLAY`/`DISPLAY` are present. Open with `run_rover_sim.sh headless:=false` |
+| YOLO detections in the test worlds | n/a | The worlds contain no COCO-class objects, so YOLO is measured as an AI **workload** (latency/resources). Target recognition uses the colour baseline |
 | Wheel-odometry navigation | Works but drifts | Default navigation uses simulation ground truth. Wheel+IMU EKF needed for hardware |
 | Temporary NOPASSWD sudo | STILL ACTIVE | User must run `passwd`, then `setup/finalize_security.sh` |

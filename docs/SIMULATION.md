@@ -65,3 +65,23 @@ ros2 topic pub --once /uarc/estop std_msgs/msg/Bool "{data: true}"
 ros2 topic echo /uarc/control_mode
 ```
 Over WiFi: run the teleop on another machine on the same network with the same `ROS_DOMAIN_ID`.
+
+## Drone with camera (shared perception)
+```bash
+~/uarc_ws/scripts/run_drone_sim.sh gui mission gz_x500_mono_cam   # x500 + forward camera, red target spawned at (6.5, 4.5)
+ros2 topic hz /drone/camera/image_raw
+ros2 topic echo /uarc/detections
+```
+
+## YOLO back-end (optional, needs setup/setup_ai.sh + models/yolo11n.pt)
+```bash
+ros2 launch uarc_bringup rover_sim.launch.py backend:=yolo     # uses ~/uarc_ws/.venv only for the perception node
+# or standalone, choosing device / input size:
+PYTHONPATH=~/uarc_ws/.venv/lib/python3.12/site-packages:$PYTHONPATH \
+  ros2 run uarc_perception perception_node --ros-args -p backend:=yolo -p yolo_weights:=$HOME/uarc_ws/models/yolo11n.pt \
+  -p yolo_device:=cuda:0 -p yolo_imgsz:=320
+```
+
+## Stopping
+Use Ctrl-C in each terminal. If a tab was closed instead, run `~/uarc_ws/scripts/stop_all.sh`
+(the run scripts also call it automatically).

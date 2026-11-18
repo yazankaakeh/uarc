@@ -10,6 +10,7 @@ backend and logs the reason; the robotics stack is never affected.
 import time
 
 import cv2
+import numpy as np
 import rclpy
 from cv_bridge import CvBridge
 from rclpy.node import Node
@@ -26,6 +27,9 @@ class PerceptionNode(Node):
         self.declare_parameter('image_topic', '/camera/image_raw')
         self.declare_parameter('backend', 'color')
         self.declare_parameter('yolo_weights', '')
+        self.declare_parameter('yolo_device', '')      # '' = auto (cuda:0 if available) | 'cpu' | 'cuda:0'
+        self.declare_parameter('yolo_imgsz', 320)
+        self.declare_parameter('yolo_conf', 0.4)
         self.declare_parameter('target_label', 'red_target')
         self.declare_parameter('max_width', 640)
         self.declare_parameter('max_rate_hz', 10.0)
@@ -35,8 +39,10 @@ class PerceptionNode(Node):
         self.detector = ColorTargetDetector(gp('target_label'))
         if gp('backend') == 'yolo':
             try:
-                self.detector = YoloDetector(gp('yolo_weights'))
-                self.get_logger().info(f'YOLO backend on {self.detector.device}')
+                self.detector = YoloDetector(gp('yolo_weights'), conf=gp('yolo_conf'),
+                                             imgsz=gp('yolo_imgsz'), device=gp('yolo_device'))
+                self.detector.detect(np.zeros((480, 640, 3), np.uint8))   # warm-up (CUDA init, cudnn)
+                self.get_logger().info(f'YOLO backend on {self.detector.device} imgsz={gp("yolo_imgsz")}')
             except Exception as e:
                 self.get_logger().warn(f'YOLO unavailable ({e}); falling back to color backend')
         self.pub = self.create_publisher(DetectionArray, '/uarc/detections', 10)
@@ -58,7 +64,8 @@ class PerceptionNode(Node):
         dets, ms = timed(self.detector.detect, bgr)
         out = DetectionArray()
         out.header = msg.header
-        out.backend = self.detector.name
+        out.backend = self.detector.name if self.detector.name != 'yolo' else \
+            f"yolo@{self.detector.device}/{self.get_parameter('yolo_imgsz').value}"
         out.processing_ms = float(ms)
         hfov = self.get_parameter('hfov').value
         for label, conf, x, y, w, h in dets:

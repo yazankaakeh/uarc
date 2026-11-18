@@ -7,8 +7,41 @@ Command response (drone),goal -> adapter ack,ms,10,47.620999999999995,47.5,48.04
 Command response (drone),goal -> physical motion,ms,10,418.133,398.1,498.25,397.79,498.25,command/drone_20261117_220243.csv
 Command response (rover),goal -> adapter ack,ms,10,27.348000000000003,26.25,47.0,10.8,47.0,command/rover_20261117_215010.csv
 Command response (rover),goal -> physical motion,ms,10,176.82999999999998,177.49,239.54,111.33,239.54,command/rover_20261117_215010.csv
+Perception [yolo@cpu/320] ai_yolo_cpu320_20261118_103548,detector processing,ms,300,32.953066666666665,31.2655,47.665,19.315,91.223,perception/ai_yolo_cpu320_20261118_103548.csv
+Perception [yolo@cpu/320] ai_yolo_cpu320_20261118_103548,image -> detection age (sim clock),ms,300,51.64,48.0,72.0,28.0,112.0,perception/ai_yolo_cpu320_20261118_103548.csv
+Perception [yolo@cuda:0/320] ai_yolo_gpu320_20261118_103548,detector processing,ms,300,26.459889999999998,19.863,64.803,10.957,185.617,perception/ai_yolo_gpu320_20261118_103548.csv
+Perception [yolo@cuda:0/320] ai_yolo_gpu320_20261118_103548,image -> detection age (sim clock),ms,300,51.14666666666667,44.0,100.0,20.0,216.0,perception/ai_yolo_gpu320_20261118_103548.csv
+Perception [yolo@cuda:0/640] ai_yolo_gpu640_20261118_103548,detector processing,ms,300,38.00247666666667,45.0905,55.889,10.424,71.645,perception/ai_yolo_gpu640_20261118_103548.csv
+Perception [yolo@cuda:0/640] ai_yolo_gpu640_20261118_103548,image -> detection age (sim clock),ms,300,64.05333333333333,68.0,88.0,24.0,104.0,perception/ai_yolo_gpu640_20261118_103548.csv
 Perception [color] rover_20261117_215010,detector processing,ms,300,1.9203599999999998,1.8145,3.0,0.968,4.174,perception/rover_20261117_215010.csv
 Perception [color] rover_20261117_215010,image -> detection age (sim clock),ms,300,26.133333333333333,28.0,32.0,12.0,36.0,perception/rover_20261117_215010.csv
+Resources ai_yolo_cpu320_20261118_103548,cpu_total_pct,% (all cores=100*N),35,44.22857142857143,43.8,54.8,30.4,56.3,resources/ai_yolo_cpu320_20261118_103548.csv
+Resources ai_yolo_cpu320_20261118_103548,ram_used_mb,MB,35,1693.1885714285713,1681.4,1756.5,1658.4,1762.3,resources/ai_yolo_cpu320_20261118_103548.csv
+Resources ai_yolo_cpu320_20261118_103548,gpu_mem_mb,MB,35,2082.6285714285714,2107.0,2108.0,2056.0,2110.0,resources/ai_yolo_cpu320_20261118_103548.csv
+Resources ai_yolo_cpu320_20261118_103548,gpu_util_pct,%,35,19.542857142857144,19.0,23.0,18.0,24.0,resources/ai_yolo_cpu320_20261118_103548.csv
+Resources ai_yolo_cpu320_20261118_103548,gz_rtf,x,35,0.9780116542088743,0.9999712508265387,1.0130080361927511,0.5773092912878977,1.0230626454507346,resources/ai_yolo_cpu320_20261118_103548.csv
+Resources ai_yolo_cpu320_20261118_103548,gazebo_cpu_pct,% of 1 core,35,199.22285714285715,196.7,253.7,0.0,260.5,resources/ai_yolo_cpu320_20261118_103548.csv
+Resources ai_yolo_cpu320_20261118_103548,uarc_nodes_cpu_pct,% of 1 core,35,285.4771428571429,290.2,350.9,0.0,391.5,resources/ai_yolo_cpu320_20261118_103548.csv
+Resources ai_yolo_cpu320_20261118_103548,uarc_nodes_rss_mb,MB,35,1027.6142857142856,1057.0,1060.6,0.0,1061.3,resources/ai_yolo_cpu320_20261118_103548.csv
+Resources ai_yolo_cpu320_20261118_103548,gazebo_rss_mb,MB,35,566.6542857142856,583.3,583.4,0.0,583.4,resources/ai_yolo_cpu320_20261118_103548.csv
+Resources ai_yolo_gpu320_20261118_103548,cpu_total_pct,% (all cores=100*N),35,30.125714285714288,28.9,44.1,18.5,45.9,resources/ai_yolo_gpu320_20261118_103548.csv
+Resources ai_yolo_gpu320_20261118_103548,ram_used_mb,MB,35,2192.14,2187.4,2231.8,2161.9,2241.4,resources/ai_yolo_gpu320_20261118_103548.csv
+Resources ai_yolo_gpu320_20261118_103548,gpu_mem_mb,MB,35,2409.2285714285713,2331.0,2879.0,2263.0,2879.0,resources/ai_yolo_gpu320_20261118_103548.csv
+Resources ai_yolo_gpu320_20261118_103548,gpu_util_pct,%,35,18.914285714285715,18.0,36.0,6.0,52.0,resources/ai_yolo_gpu320_20261118_103548.csv
+Resources ai_yolo_gpu320_20261118_103548,gz_rtf,x,35,1.0099280118539475,1.0001365186347937,1.102216529886188,0.9817936191269105,1.2808607384162156,resources/ai_yolo_gpu320_20261118_103548.csv
+Resources ai_yolo_gpu320_20261118_103548,gazebo_cpu_pct,% of 1 core,35,254.83714285714282,274.3,313.5,0.0,313.8,resources/ai_yolo_gpu320_20261118_103548.csv
+Resources ai_yolo_gpu320_20261118_103548,uarc_nodes_cpu_pct,% of 1 core,35,84.60857142857144,89.0,100.9,0.0,101.0,resources/ai_yolo_gpu320_20261118_103548.csv
+Resources ai_yolo_gpu320_20261118_103548,uarc_nodes_rss_mb,MB,35,1664.4457142857143,1713.8,1714.7,0.0,1714.7,resources/ai_yolo_gpu320_20261118_103548.csv
+Resources ai_yolo_gpu320_20261118_103548,gazebo_rss_mb,MB,35,566.8314285714285,583.3,585.0,0.0,585.2,resources/ai_yolo_gpu320_20261118_103548.csv
+Resources ai_yolo_gpu640_20261118_103548,cpu_total_pct,% (all cores=100*N),35,31.57714285714286,30.4,40.6,23.1,45.4,resources/ai_yolo_gpu640_20261118_103548.csv
+Resources ai_yolo_gpu640_20261118_103548,ram_used_mb,MB,35,2173.574285714286,2165.2,2230.2,2126.8,2232.1,resources/ai_yolo_gpu640_20261118_103548.csv
+Resources ai_yolo_gpu640_20261118_103548,gpu_mem_mb,MB,35,2343.5142857142855,2339.0,2385.0,2312.0,2385.0,resources/ai_yolo_gpu640_20261118_103548.csv
+Resources ai_yolo_gpu640_20261118_103548,gpu_util_pct,%,35,26.285714285714285,28.0,54.0,9.0,62.0,resources/ai_yolo_gpu640_20261118_103548.csv
+Resources ai_yolo_gpu640_20261118_103548,gz_rtf,x,35,1.0087398779663679,1.0000265007022686,1.0041113338564753,0.9852774910893967,1.3327833380758207,resources/ai_yolo_gpu640_20261118_103548.csv
+Resources ai_yolo_gpu640_20261118_103548,gazebo_cpu_pct,% of 1 core,35,263.5542857142857,265.9,308.1,0.0,312.4,resources/ai_yolo_gpu640_20261118_103548.csv
+Resources ai_yolo_gpu640_20261118_103548,uarc_nodes_cpu_pct,% of 1 core,35,93.9342857142857,96.5,113.5,0.0,115.0,resources/ai_yolo_gpu640_20261118_103548.csv
+Resources ai_yolo_gpu640_20261118_103548,uarc_nodes_rss_mb,MB,35,1652.1142857142856,1700.8,1701.8,0.0,1701.9,resources/ai_yolo_gpu640_20261118_103548.csv
+Resources ai_yolo_gpu640_20261118_103548,gazebo_rss_mb,MB,35,566.7114285714285,583.3,583.4,0.0,585.9,resources/ai_yolo_gpu640_20261118_103548.csv
 Resources drone_20261117_220243,cpu_total_pct,% (all cores=100*N),312,24.21698717948718,24.2,25.7,22.2,26.7,resources/drone_20261117_220243.csv
 Resources drone_20261117_220243,ram_used_mb,MB,312,920.5304487179487,901.7,1000.3,865.0,1042.5,resources/drone_20261117_220243.csv
 Resources drone_20261117_220243,gpu_mem_mb,MB,312,1469.0,1469.0,1469.0,1469.0,1469.0,resources/drone_20261117_220243.csv
@@ -59,13 +92,13 @@ Supervisory control [rover] remote_d50_j10_l10_20261118_010149,violations (sum),
 Supervisory control [rover] remote_d50_j10_l30_20261118_010149,request -> command at adapter,ms,10,60.52,51.85,111.2,42.2,111.2,control/remote_d50_j10_l30_20261118_010149.csv
 Supervisory control [rover] remote_d50_j10_l30_20261118_010149,request -> vehicle response,ms,10,198.69,188.45,293.2,147.3,293.2,control/remote_d50_j10_l30_20261118_010149.csv
 Supervisory control [rover] remote_d50_j10_l30_20261118_010149,violations (sum),count,10,0,nan,nan,0,0,control/remote_d50_j10_l30_20261118_010149.csv
-Missions (drone),success rate,trials,4,1.0,nan,nan,4,4,missions/missions.csv
-Missions (drone),duration (successful),s,4,31.8,32.05,39.9,23.2,39.9,missions/missions.csv
+Missions (drone),success rate,trials,5,1.0,nan,nan,5,5,missions/missions.csv
+Missions (drone),duration (successful),s,5,31.54,30.5,39.9,23.2,39.9,missions/missions.csv
 Missions (rover),success rate,trials,5,1.0,nan,nan,5,5,missions/missions.csv
 Missions (rover),duration (successful),s,5,19.380000000000003,19.6,20.2,18.0,20.2,missions/missions.csv
-Software reuse (SLOC) [proposal_scope],rover: shared/(shared+specific),ratio,1,0.777,nan,nan,641,184,reuse/reuse.csv
-Software reuse (SLOC) [proposal_scope],drone: shared/(shared+specific),ratio,1,0.811,nan,nan,641,149,reuse/reuse.csv
-Software reuse (SLOC) [proposal_scope],overall: shared/(shared+specific),ratio,1,0.658,nan,nan,641,333,reuse/reuse.csv
-Software reuse (SLOC) [with_control_layer],rover: shared/(shared+specific),ratio,1,0.832,nan,nan,984,199,reuse/reuse.csv
-Software reuse (SLOC) [with_control_layer],drone: shared/(shared+specific),ratio,1,0.846,nan,nan,984,179,reuse/reuse.csv
-Software reuse (SLOC) [with_control_layer],overall: shared/(shared+specific),ratio,1,0.722,nan,nan,984,378,reuse/reuse.csv
+Software reuse (SLOC) [proposal_scope],rover: shared/(shared+specific),ratio,1,0.779,nan,nan,648,184,reuse/reuse.csv
+Software reuse (SLOC) [proposal_scope],drone: shared/(shared+specific),ratio,1,0.813,nan,nan,648,149,reuse/reuse.csv
+Software reuse (SLOC) [proposal_scope],overall: shared/(shared+specific),ratio,1,0.661,nan,nan,648,333,reuse/reuse.csv
+Software reuse (SLOC) [with_control_layer],rover: shared/(shared+specific),ratio,1,0.846,nan,nan,1090,199,reuse/reuse.csv
+Software reuse (SLOC) [with_control_layer],drone: shared/(shared+specific),ratio,1,0.859,nan,nan,1090,179,reuse/reuse.csv
+Software reuse (SLOC) [with_control_layer],overall: shared/(shared+specific),ratio,1,0.743,nan,nan,1090,378,reuse/reuse.csv
