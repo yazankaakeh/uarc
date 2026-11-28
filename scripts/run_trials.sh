@@ -152,7 +152,7 @@ value_run() {   # $1 seed  $2 planner  $3 cameras(1|4) : one value mission on a 
 }
 value_bench() {  # value vs nearest on the same unseen worlds (1 camera)
   mkdir -p ~/uarc_ws/results/value_mission
-  for sd in $SEEDS_VALUE; do for pl in value nearest; do echo "[trials] value bench seed $sd $pl"; value_run $sd $pl 1; done; done
+  for sd in $SEEDS_VALUE; do for pl in value expected nearest; do echo "[trials] value bench seed $sd $pl"; value_run $sd $pl 1; done; done
   python3 "$S/score_value.py"
 }
 camera_bench() { # 4 cameras (360 deg) vs the 1-camera value runs above

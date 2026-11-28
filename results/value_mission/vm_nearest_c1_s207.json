@@ -2,38 +2,38 @@
  "planner": "nearest",
  "events": [
   {
-   "t": 20.5,
+   "t": 21.3,
    "ev": "survey",
    "x": 3.0,
    "y": -1.5,
    "reached": true
   },
   {
-   "t": 46.7,
+   "t": 47.5,
    "ev": "survey",
    "x": 6.0,
    "y": -1.0,
    "reached": true
   },
   {
-   "t": 109.4,
+   "t": 110.1,
    "ev": "survey",
    "x": 6.0,
    "y": 3.0,
    "reached": false
   },
   {
-   "t": 110.0,
+   "t": 110.8,
    "ev": "visit",
-   "id": 225,
+   "id": 4,
    "label": "sphere",
    "reached": true,
    "collected": true
   },
   {
-   "t": 117.1,
+   "t": 122.9,
    "ev": "visit",
-   "id": 224,
+   "id": 1,
    "label": "sphere",
    "reached": true,
    "collected": true
@@ -41,115 +41,112 @@
  ],
  "found": [
   {
-   "id": 224,
+   "id": 1,
    "label": "sphere",
-   "x": 3.016,
-   "y": 4.667,
-   "hits": 154,
-   "conf": 0.85,
+   "x": 2.978,
+   "y": 4.592,
+   "hits": 39,
+   "conf": 0.74,
    "reward": 50,
-   "value": 50
+   "views": 4,
+   "value": 50,
+   "p_real": 0.65,
+   "reward_nominal": 50
   },
   {
-   "id": 225,
+   "id": 2,
    "label": "sphere",
-   "x": 6.001,
-   "y": 2.792,
-   "hits": 129,
-   "conf": 0.85,
-   "reward": 50,
-   "value": 50
-  },
-  {
-   "id": 226,
-   "label": "sphere",
-   "x": 1.553,
-   "y": -1.923,
-   "hits": 79,
+   "x": 1.542,
+   "y": -1.986,
+   "hits": 21,
    "conf": 0.82,
    "reward": 50,
-   "value": 50
+   "views": 3,
+   "value": 50,
+   "p_real": 0.35,
+   "reward_nominal": 50
   },
   {
-   "id": 227,
+   "id": 3,
    "label": "sphere",
-   "x": 6.626,
-   "y": -2.176,
-   "hits": 136,
+   "x": 6.716,
+   "y": -2.166,
+   "hits": 71,
    "conf": 0.86,
    "reward": 50,
-   "value": 50
+   "views": 6,
+   "value": 50,
+   "p_real": 1.0,
+   "reward_nominal": 50
   },
   {
-   "id": 233,
+   "id": 4,
    "label": "sphere",
-   "x": 2.735,
-   "y": -0.433,
-   "hits": 7,
-   "conf": 0.64,
+   "x": 5.996,
+   "y": 2.793,
+   "hits": 56,
+   "conf": 0.85,
    "reward": 50,
-   "value": 50
+   "views": 6,
+   "value": 50,
+   "p_real": 0.933,
+   "reward_nominal": 50
   }
  ],
  "plan": [
-  225,
-  224
+  4,
+  1
  ],
- "plan_ms": 0.03,
+ "plan_ms": 0.02,
  "phase": "done",
- "elapsed": 117.1,
+ "elapsed": 122.9,
  "budget": 150.0,
  "targets": [
   {
-   "id": 224,
+   "id": 1,
    "label": "sphere",
-   "x": 3.018,
-   "y": 4.625,
-   "hits": 188,
-   "conf": 0.85,
-   "reward": 50
+   "x": 3.023,
+   "y": 4.643,
+   "hits": 76,
+   "conf": 0.84,
+   "reward": 50,
+   "views": 10
   },
   {
-   "id": 225,
+   "id": 2,
    "label": "sphere",
-   "x": 6.001,
-   "y": 2.792,
-   "hits": 129,
-   "conf": 0.85,
-   "reward": 50
-  },
-  {
-   "id": 226,
-   "label": "sphere",
-   "x": 1.548,
-   "y": -1.918,
-   "hits": 81,
+   "x": 1.542,
+   "y": -1.986,
+   "hits": 21,
    "conf": 0.82,
-   "reward": 50
+   "reward": 50,
+   "views": 3
   },
   {
-   "id": 227,
+   "id": 3,
    "label": "sphere",
-   "x": 6.626,
-   "y": -2.176,
-   "hits": 136,
+   "x": 6.716,
+   "y": -2.166,
+   "hits": 71,
    "conf": 0.86,
-   "reward": 50
+   "reward": 50,
+   "views": 6
   },
   {
-   "id": 233,
+   "id": 4,
    "label": "sphere",
-   "x": 2.824,
-   "y": -0.471,
-   "hits": 11,
-   "conf": 0.64,
-   "reward": 50
+   "x": 6.003,
+   "y": 2.795,
+   "hits": 57,
+   "conf": 0.85,
+   "reward": 50,
+   "views": 7
   }
  ],
  "collected": [
-  225,
-  224
+  4,
+  1
  ],
  "reward_collected": 100,
- "time_s": 117.1
+ "time_s": 122.9
 }

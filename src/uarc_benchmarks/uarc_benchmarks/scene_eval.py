@@ -55,6 +55,8 @@ class SceneEval(Node):
         dp('pose_lag_s', 0.07)
         dp('bearing_tol_deg', 5.0)
         dp('out', os.path.expanduser('~/uarc_ws/datasets/shapes'))
+        # rig360: 4 cameras on a mast at the base origin (model uarc_rover_360), 90 deg each
+        dp('rig360', False)
         dp('neg_ratio', 0.15)
         dp('every_n', 2)
         gp = lambda k: self.get_parameter(k).value  # noqa: E731
@@ -66,7 +68,18 @@ class SceneEval(Node):
             out = gp('out')
             os.makedirs(f'{out}/images', exist_ok=True)
             os.makedirs(f'{out}/labels', exist_ok=True)
-            self.create_subscription(Image, '/camera/image_raw', self._on_image, qos_profile_sensor_data)
+            if gp('rig360'):
+                self.set_parameters([rclpy.parameter.Parameter('hfov', value=1.5708),
+                                     rclpy.parameter.Parameter('camera_offset', value=0.0),
+                                     rclpy.parameter.Parameter('camera_height', value=0.32),
+                                     rclpy.parameter.Parameter('every_n', value=1)])
+                rig = (('/camera/image_raw', 0.0), ('/cam360/left/image_raw', 1.5708),
+                       ('/cam360/back/image_raw', 3.1416), ('/cam360/right/image_raw', -1.5708))
+            else:
+                rig = (('/camera/image_raw', 0.0),)
+            for topic, off in rig:
+                self.create_subscription(Image, topic, lambda m, o=off, t=topic: self._on_image(m, o, t),
+                                         qos_profile_sensor_data)
         else:
             d = results_dir('scene')
             write_metadata(d, dict(tool='scene_eval', seeds=gp('seeds'), obstacles=gp('obstacles'), targets=gp('targets')))
@@ -140,10 +153,10 @@ class SceneEval(Node):
         self._mode(ControlMode.MODE_HOLD)
         return ok and bool(self.mission_state.get('success'))
 
-    def _scene(self, s):
+    def _scene(self, s, cam_yaw=0.0):
         """Visibility of every target from pose s: list of (target, status, reason, dist, bearing)."""
         g = self.get_parameter
-        yaw = self._yaw(s)
+        yaw = self._yaw(s) + cam_yaw
         cam = gt.camera(s.position.x, s.position.y, yaw, g('camera_offset').value)
         walls = [gt.footprint(o) for o in self.objs if o['kind'] in ('obstacle', 'wall')]
         tg = [o for o in self.objs if o['kind'] in gt.CLASSES]
@@ -154,7 +167,7 @@ class SceneEval(Node):
         return cam, yaw, out
 
     # ---------------------------------------------------------------- dataset
-    def _on_image(self, m):
+    def _on_image(self, m, cam_yaw=0.0, topic=''):
         if not self.scanning:
             return
         self.n_img += 1
@@ -163,7 +176,7 @@ class SceneEval(Node):
         s = self._pose_at(m.header.stamp.sec + m.header.stamp.nanosec * 1e-9)
         if s is None:
             return
-        cam, yaw, vis = self._scene(s)
+        cam, yaw, vis = self._scene(s, cam_yaw)
         if any(v[1] == 'ign' for v in vis):
             return
         pos = [v for v in vis if v[1] == 'pos']
@@ -179,7 +192,9 @@ class SceneEval(Node):
                          f'{(b[2] - b[0]) / W:.6f} {(b[3] - b[1]) / H:.6f}')
         img = np.frombuffer(m.data, np.uint8).reshape(m.height, m.step)[:, :W * 3].reshape(H, W, 3)
         bgr = cv2.cvtColor(img, cv2.COLOR_RGB2BGR) if m.encoding == 'rgb8' else img.copy()
-        name = f'{self.get_parameter("tag").value}_s{self.seed}_{self.station}_{self.n_img:06d}'
+        cid = {'/camera/image_raw': 'f', '/cam360/left/image_raw': 'l', '/cam360/back/image_raw': 'b',
+               '/cam360/right/image_raw': 'r'}.get(topic, 'f')
+        name = f'{self.get_parameter("tag").value}_s{self.seed}_{self.station}_{self.n_img:06d}{cid}'
         out = self.get_parameter('out').value
         cv2.imwrite(f'{out}/images/{name}.jpg', bgr, [cv2.IMWRITE_JPEG_QUALITY, 92])
         with open(f'{out}/labels/{name}.txt', 'w') as f:

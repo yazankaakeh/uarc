@@ -455,7 +455,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._ok(False, 'add at least one waypoint')
                 self._ok(*NODE.set_mission(wps, body.get('target', ''), body.get('alt', 2.5)))
             elif p == '/api/value':
-                pl = 'nearest' if body.get('planner') == 'nearest' else 'value'
+                pl = body.get('planner') if body.get('planner') in ('nearest', 'expected') else 'value'
                 b = float(body.get('budget', 180))
                 self._ok(*PROCS.start('task', f'value mission ({pl})', ['ros2', 'run', 'uarc_core', 'value_mission',
                     '--ros-args', '-p', f'planner:={pl}', '-p', f'budget_s:={b}', '-p', f'tag:=gui_{pl}_{int(time.time())}']))
@@ -604,7 +604,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="row"><span class="seg" id="tool"><button class="on" data-v="">none</button><button data-v="obstacle">Obstacle</button><button data-v="cube">Cube · 10</button><button data-v="cylinder">Cylinder · 20</button><button data-v="sphere">Sphere · 50</button><button data-v="erase">Erase</button></span>
    <label>seed</label><input id="seed" value="1" style="width:56px"><label>obstacles</label><input id="nobs" value="5" style="width:44px"><label>targets</label><input id="ntgt" value="3" style="width:44px">
    <button class="b" onclick="post('/api/scenario/random',{seed:+$('#seed').value,obstacles:+$('#nobs').value,targets:+$('#ntgt').value}).then(loadWorld)">Random world</button><button class="b d" onclick="post('/api/scenario/clear').then(loadWorld)">Clear all</button><span class="hint" id="scenInfo"></span></div>
-  <div class="row"><b style="font-size:13px">Value mission</b><label>planner</label><select id="planner"><option value="value">value-aware</option><option value="nearest">nearest-first (baseline)</option></select><label>time budget (s)</label><input id="budget" value="180" style="width:60px"><button class="b p" onclick="post('/api/value',{planner:$('#planner').value,budget:+$('#budget').value})">Start</button><button class="b d" onclick="post('/api/value/stop')">Stop</button><span class="hint mono" id="vmInfo"></span></div></section>
+  <div class="row"><b style="font-size:13px">Value mission</b><label>planner</label><select id="planner"><option value="value">value-aware</option><option value="expected">expected value (reward x confidence)</option><option value="nearest">nearest-first (baseline)</option></select><label>time budget (s)</label><input id="budget" value="180" style="width:60px"><button class="b p" onclick="post('/api/value',{planner:$('#planner').value,budget:+$('#budget').value})">Start</button><button class="b d" onclick="post('/api/value/stop')">Stop</button><span class="hint mono" id="vmInfo"></span></div></section>
  <section class="card c5"><h2>Robot state</h2><div class="kv mono" id="state"><div>—</div><div>no /uarc/robot_state</div></div></section>
 
  <section class="card c7"><h2>Mission</h2>

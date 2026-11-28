@@ -2,256 +2,148 @@
  "planner": "nearest",
  "events": [
   {
-   "t": 21.9,
+   "t": 21.3,
    "ev": "survey",
    "x": 3.0,
    "y": -1.5,
    "reached": true
   },
   {
-   "t": 41.0,
+   "t": 40.4,
    "ev": "survey",
    "x": 6.0,
    "y": -1.0,
    "reached": true
   },
   {
-   "t": 63.1,
+   "t": 62.5,
    "ev": "survey",
    "x": 6.0,
    "y": 3.0,
    "reached": true
   },
   {
-   "t": 119.7,
+   "t": 119.1,
    "ev": "survey",
    "x": 2.5,
    "y": 2.5,
    "reached": false
   },
   {
-   "t": 120.2,
+   "t": 130.9,
    "ev": "visit",
-   "id": 315,
-   "label": "cylinder",
-   "reached": true,
-   "collected": true
-  },
-  {
-   "t": 121.2,
-   "ev": "visit",
-   "id": 316,
-   "label": "sphere",
-   "reached": true,
-   "collected": true
-  },
-  {
-   "t": 122.2,
-   "ev": "visit",
-   "id": 306,
-   "label": "sphere",
-   "reached": true,
-   "collected": true
-  },
-  {
-   "t": 131.3,
-   "ev": "visit",
-   "id": 317,
-   "label": "cylinder",
+   "id": 2,
+   "label": "cube",
    "reached": true,
    "collected": true
   }
  ],
  "found": [
   {
-   "id": 305,
+   "id": 1,
    "label": "cylinder",
-   "x": 6.288,
-   "y": -0.06,
-   "hits": 189,
-   "conf": 0.85,
+   "x": 6.275,
+   "y": -0.039,
+   "hits": 79,
+   "conf": 0.86,
    "reward": 20,
-   "value": 20
+   "views": 9,
+   "value": 20,
+   "p_real": 1.0,
+   "reward_nominal": 20
   },
-  {
-   "id": 306,
-   "label": "sphere",
-   "x": 2.958,
-   "y": 2.18,
-   "hits": 26,
-   "conf": 0.61,
-   "reward": 50,
-   "value": 50
-  },
-  {
-   "id": 307,
-   "label": "cylinder",
-   "x": 7.932,
-   "y": 0.388,
-   "hits": 3,
-   "conf": 0.49,
-   "reward": 20,
-   "value": 20
-  },
-  {
-   "id": 308,
-   "label": "cube",
-   "x": 6.227,
-   "y": -0.022,
-   "hits": 20,
-   "conf": 0.77,
-   "reward": 10,
-   "value": 10
-  },
-  {
-   "id": 309,
-   "label": "cube",
-   "x": 2.771,
-   "y": -1.475,
-   "hits": 255,
-   "conf": 0.89,
-   "reward": 10,
-   "value": 10
-  },
-  {
-   "id": 310,
-   "label": "sphere",
-   "x": 7.263,
-   "y": 5.19,
-   "hits": 289,
-   "conf": 0.83,
-   "reward": 50,
-   "value": 50
-  },
-  {
-   "id": 311,
-   "label": "sphere",
-   "x": 4.853,
-   "y": 1.187,
-   "hits": 5,
-   "conf": 0.55,
-   "reward": 50,
-   "value": 50
-  },
-  {
-   "id": 312,
-   "label": "cylinder",
-   "x": 5.346,
-   "y": 5.221,
-   "hits": 279,
-   "conf": 0.85,
-   "reward": 20,
-   "value": 20
-  },
-  {
-   "id": 313,
-   "label": "cube",
-   "x": 5.276,
-   "y": 5.295,
-   "hits": 14,
-   "conf": 0.77,
-   "reward": 10,
-   "value": 10
-  },
-  {
-   "id": 314,
-   "label": "cube",
-   "x": 4.856,
-   "y": 1.245,
-   "hits": 5,
-   "conf": 0.63,
-   "reward": 10,
-   "value": 10
-  },
-  {
-   "id": 315,
-   "label": "cylinder",
-   "x": 2.471,
-   "y": 2.763,
-   "hits": 11,
-   "conf": 0.56,
-   "reward": 20,
-   "value": 20
-  },
-  {
-   "id": 316,
-   "label": "sphere",
-   "x": 2.524,
-   "y": 2.636,
-   "hits": 12,
-   "conf": 0.64,
-   "reward": 50,
-   "value": 50
-  },
-  {
-   "id": 317,
-   "label": "cylinder",
-   "x": 3.879,
-   "y": 1.309,
-   "hits": 3,
-   "conf": 0.47,
-   "reward": 20,
-   "value": 20
-  }
- ],
- "plan": [
-  315,
-  316,
-  306,
-  317
- ],
- "plan_ms": 0.05,
- "phase": "done",
- "elapsed": 131.3,
- "budget": 150.0,
- "targets": [
   {
    "id": 2,
-   "label": "cylinder",
-   "x": 6.261,
-   "y": -0.069,
-   "hits": 92,
-   "conf": 0.85,
-   "reward": 20,
-   "views": 10
+   "label": "cube",
+   "x": 2.782,
+   "y": -1.473,
+   "hits": 97,
+   "conf": 0.88,
+   "reward": 10,
+   "views": 9,
+   "value": 10,
+   "p_real": 1.0,
+   "reward_nominal": 10
   },
   {
    "id": 4,
-   "label": "cube",
-   "x": 2.766,
-   "y": -1.469,
-   "hits": 132,
-   "conf": 0.89,
-   "reward": 10,
+   "label": "sphere",
+   "x": 7.259,
+   "y": 5.2,
+   "hits": 78,
+   "conf": 0.78,
+   "reward": 50,
+   "views": 9,
+   "value": 50,
+   "p_real": 1.0,
+   "reward_nominal": 50
+  },
+  {
+   "id": 5,
+   "label": "cylinder",
+   "x": 5.351,
+   "y": 5.221,
+   "hits": 93,
+   "conf": 0.79,
+   "reward": 20,
+   "views": 8,
+   "value": 20,
+   "p_real": 1.0,
+   "reward_nominal": 20
+  }
+ ],
+ "plan": [
+  2
+ ],
+ "plan_ms": 0.04,
+ "phase": "done",
+ "elapsed": 130.9,
+ "budget": 150.0,
+ "targets": [
+  {
+   "id": 1,
+   "label": "cylinder",
+   "x": 6.275,
+   "y": -0.039,
+   "hits": 79,
+   "conf": 0.86,
+   "reward": 20,
    "views": 9
   },
   {
-   "id": 7,
+   "id": 2,
+   "label": "cube",
+   "x": 2.78,
+   "y": -1.46,
+   "hits": 142,
+   "conf": 0.88,
+   "reward": 10,
+   "views": 14
+  },
+  {
+   "id": 4,
    "label": "sphere",
-   "x": 7.246,
-   "y": 5.205,
-   "hits": 121,
-   "conf": 0.77,
+   "x": 7.257,
+   "y": 5.198,
+   "hits": 83,
+   "conf": 0.78,
    "reward": 50,
    "views": 9
   },
   {
-   "id": 8,
+   "id": 5,
    "label": "cylinder",
-   "x": 5.317,
-   "y": 5.228,
-   "hits": 141,
+   "x": 5.343,
+   "y": 5.221,
+   "hits": 98,
    "conf": 0.79,
    "reward": 20,
    "views": 8
   }
  ],
  "collected": [
-  315,
-  316,
-  306,
-  317
+  2
  ],
- "reward_collected": 140,
- "time_s": 131.3
+ "reward_collected": 10,
+ "time_s": 130.9
 }

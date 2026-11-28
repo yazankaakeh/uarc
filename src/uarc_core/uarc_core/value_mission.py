@@ -80,7 +80,11 @@ class ValueMission(Node):
         super().__init__('uarc_value_mission')
         dp = self.declare_parameter
         dp('tag', 'run')
-        dp('planner', 'value')                 # value | nearest
+        dp('planner', 'value')                 # value | expected | nearest
+        # expected: value = reward x p_real, p_real from the mapper's evidence for the track
+        # (heuristic: more observations and more viewpoints -> more likely real)
+        dp('p_hits', 60.0)
+        dp('p_views', 3.0)
         dp('budget_s', 180.0)                  # whole mission, exploration included
         dp('survey', [3.0, -1.5, 6.0, -1.0, 6.0, 3.0, 2.5, 2.5])   # x,y pairs (skipped if unreachable)
         dp('spin_rate', 0.6)
@@ -210,7 +214,12 @@ class ValueMission(Node):
                 self.spin360()
         # 2 plan ----------------------------------------------------------------
         found = [dict(t, value=t['reward'] if t.get('reward') is not None else gp('default_reward')) for t in self.targets]
-        planner = plan_value if gp('planner') == 'value' else plan_nearest
+        for t in found:
+            t['p_real'] = round(min(1.0, t.get('hits', 0) / gp('p_hits')) * min(1.0, t.get('views', 1) / gp('p_views')), 3)
+            t['reward_nominal'] = t['value']
+            if gp('planner') == 'expected':
+                t['value'] = t['value'] * t['p_real']
+        planner = plan_nearest if gp('planner') == 'nearest' else plan_value
         tp = time.time()
         order = planner(self.pos(), found, max(0.0, self.left()), gp('plan_speed'), gp('per_goal_s'))
         plan_ms = (time.time() - tp) * 1000
@@ -234,7 +243,7 @@ class ValueMission(Node):
                                            reached=ok, collected=near))
             self.status('collect')
         self._mode(ControlMode.MODE_HOLD)
-        reward = sum(t['value'] for t in found if t['id'] in collected)
+        reward = sum(t['reward_nominal'] for t in found if t['id'] in collected)
         res = self.status('done', collected=collected, reward_collected=reward, time_s=round(self.elapsed(), 1))
         d = os.path.join(os.environ.get('UARC_RESULTS', os.path.expanduser('~/uarc_ws/results')), 'value_mission')
         os.makedirs(d, exist_ok=True)

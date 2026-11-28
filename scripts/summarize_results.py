@@ -121,7 +121,9 @@ for p in sorted(glob.glob(f'{R}/detection/*.csv')):
 # localization: pooled over all mission trials of one run mode (slam_* / wheel_odom_* files)
 pool = {}
 for p in sorted(glob.glob(f'{R}/localization/*.csv')):
-    mode = 'slam run' if os.path.basename(p).startswith('slam_') else 'wheel-odom run'
+    b = os.path.basename(p)
+    mode = ('slam run' if b.startswith('slam_') else 'wheel-odom run' if b.startswith('wheel_odom_')
+            else 'value missions, ground-truth nav')
     d = read(p)
     for src in sorted({r['source'] for r in d}):
         dd = [r for r in d if r['source'] == src]
