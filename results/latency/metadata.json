@@ -1,5 +1,5 @@
 {
-  "time": "2026-11-17T21:48:51+0300",
+  "time": "2026-11-27T19:58:24+0300",
   "environment": "SIMULATION",
   "host": "DESKTOP-C57RNDD",
   "kernel": "6.18.58.1-microsoft-standard-WSL2",
@@ -8,11 +8,11 @@
   "rmw": "default",
   "gz": "Gazebo Sim, version 8.15.0",
   "px4": "v1.17.0",
-  "uarc_git": "",
+  "uarc_git": "362bcdb",
   "cpu": "13th Gen Intel(R) Core(TM) i7-13650HX",
   "nproc": 12,
   "mem_total_gb": 33.7,
   "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB, 581.86",
   "tool": "latency_probe",
-  "tag": "idle_20261117_214849"
+  "tag": "idle_20261127_195821"
 }

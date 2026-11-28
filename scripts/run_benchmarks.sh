@@ -5,6 +5,7 @@
 #   run_benchmarks.sh rover [trials]          # needs: run_rover_sim.sh headless:=true running
 #   run_benchmarks.sh drone [trials]          # needs: run_drone_sim.sh headless running
 #   run_benchmarks.sh control [trials]        # E-STOP / override / remote-link sweep (sim running)
+#   run_benchmarks.sh detection               # detection accuracy (rover sim running)
 #   run_benchmarks.sh reuse                   # software reuse metric
 set -euo pipefail
 set +u; source /opt/ros/jazzy/setup.bash; source ~/uarc_ws/install/setup.bash; set -u
@@ -20,6 +21,9 @@ case "$MODE" in
     ros2 run uarc_benchmarks perception_latency --ros-args -p use_sim_time:=$SIMT -p samples:=300 -p tag:="${MODE}_${TS}" & P=$!
     ros2 run uarc_benchmarks command_latency --ros-args -p trials:=$N -p tag:="${MODE}_${TS}"
     kill $P 2>/dev/null || true; wait $M || true ;;
+  detection)
+    # detection accuracy vs ground truth; needs: run_rover_sim.sh headless:=true running
+    ros2 run uarc_benchmarks detection_accuracy --ros-args -p tag:="color_${TS}" ;;
   mission)
     # one mission trial; repeat this N times by restarting the sim for independent trials
     ros2 run uarc_benchmarks mission_logger --ros-args -p tag:="mission_${TS}" & L=$!

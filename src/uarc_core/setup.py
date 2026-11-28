@@ -22,6 +22,7 @@ setup(
     entry_points={'console_scripts': [
         'mission_manager = uarc_core.mission_manager:main',
         'mode_manager = uarc_core.mode_manager:main',
+            'value_mission = uarc_core.value_mission:main',
         'keyboard_teleop = uarc_core.keyboard_teleop:main',
         'joy_teleop = uarc_core.joy_teleop:main',
     ]},

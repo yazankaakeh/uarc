@@ -27,5 +27,9 @@ setup(
         'mission_logger = uarc_benchmarks.mission_logger:main',
         'net_emulator = uarc_benchmarks.net_emulator:main',
         'control_latency = uarc_benchmarks.control_latency:main',
+        'detection_accuracy = uarc_benchmarks.detection_accuracy:main',
+        'dataset_collector = uarc_benchmarks.dataset_collector:main',
+        'localization_error = uarc_benchmarks.localization_error:main',
+        'scene_eval = uarc_benchmarks.scene_eval:main',
     ]},
 )

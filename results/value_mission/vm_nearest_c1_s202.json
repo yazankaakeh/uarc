@@ -1,0 +1,147 @@
+{
+ "planner": "nearest",
+ "events": [
+  {
+   "t": 20.1,
+   "ev": "survey",
+   "x": 3.0,
+   "y": -1.5,
+   "reached": true
+  },
+  {
+   "t": 43.9,
+   "ev": "survey",
+   "x": 6.0,
+   "y": -1.0,
+   "reached": true
+  },
+  {
+   "t": 67.8,
+   "ev": "survey",
+   "x": 6.0,
+   "y": 3.0,
+   "reached": true
+  },
+  {
+   "t": 125.2,
+   "ev": "survey",
+   "x": 2.5,
+   "y": 2.5,
+   "reached": false
+  },
+  {
+   "t": 131.5,
+   "ev": "visit",
+   "id": 166,
+   "label": "cylinder",
+   "reached": true,
+   "collected": true
+  }
+ ],
+ "found": [
+  {
+   "id": 163,
+   "label": "cylinder",
+   "x": 1.528,
+   "y": 0.583,
+   "hits": 67,
+   "conf": 0.87,
+   "reward": 20,
+   "value": 20
+  },
+  {
+   "id": 164,
+   "label": "cylinder",
+   "x": 4.168,
+   "y": 0.735,
+   "hits": 13,
+   "conf": 0.5,
+   "reward": 20,
+   "value": 20
+  },
+  {
+   "id": 165,
+   "label": "cylinder",
+   "x": 5.749,
+   "y": 0.98,
+   "hits": 38,
+   "conf": 0.85,
+   "reward": 20,
+   "value": 20
+  },
+  {
+   "id": 166,
+   "label": "cylinder",
+   "x": 2.46,
+   "y": 4.434,
+   "hits": 78,
+   "conf": 0.87,
+   "reward": 20,
+   "value": 20
+  },
+  {
+   "id": 169,
+   "label": "sphere",
+   "x": 7.151,
+   "y": 4.67,
+   "hits": 69,
+   "conf": 0.84,
+   "reward": 50,
+   "value": 50
+  }
+ ],
+ "plan": [
+  166
+ ],
+ "plan_ms": 0.03,
+ "phase": "done",
+ "elapsed": 131.5,
+ "budget": 150.0,
+ "targets": [
+  {
+   "id": 3,
+   "label": "cylinder",
+   "x": 1.543,
+   "y": 0.584,
+   "hits": 70,
+   "conf": 0.87,
+   "reward": 20,
+   "views": 7
+  },
+  {
+   "id": 5,
+   "label": "cylinder",
+   "x": 5.749,
+   "y": 0.98,
+   "hits": 38,
+   "conf": 0.85,
+   "reward": 20,
+   "views": 5
+  },
+  {
+   "id": 6,
+   "label": "cylinder",
+   "x": 2.455,
+   "y": 4.415,
+   "hits": 105,
+   "conf": 0.87,
+   "reward": 20,
+   "views": 6
+  },
+  {
+   "id": 9,
+   "label": "sphere",
+   "x": 7.151,
+   "y": 4.67,
+   "hits": 69,
+   "conf": 0.84,
+   "reward": 50,
+   "views": 8
+  }
+ ],
+ "collected": [
+  166
+ ],
+ "reward_collected": 20,
+ "time_s": 131.5
+}

@@ -1,0 +1,155 @@
+{
+ "planner": "nearest",
+ "events": [
+  {
+   "t": 20.5,
+   "ev": "survey",
+   "x": 3.0,
+   "y": -1.5,
+   "reached": true
+  },
+  {
+   "t": 46.7,
+   "ev": "survey",
+   "x": 6.0,
+   "y": -1.0,
+   "reached": true
+  },
+  {
+   "t": 109.4,
+   "ev": "survey",
+   "x": 6.0,
+   "y": 3.0,
+   "reached": false
+  },
+  {
+   "t": 110.0,
+   "ev": "visit",
+   "id": 225,
+   "label": "sphere",
+   "reached": true,
+   "collected": true
+  },
+  {
+   "t": 117.1,
+   "ev": "visit",
+   "id": 224,
+   "label": "sphere",
+   "reached": true,
+   "collected": true
+  }
+ ],
+ "found": [
+  {
+   "id": 224,
+   "label": "sphere",
+   "x": 3.016,
+   "y": 4.667,
+   "hits": 154,
+   "conf": 0.85,
+   "reward": 50,
+   "value": 50
+  },
+  {
+   "id": 225,
+   "label": "sphere",
+   "x": 6.001,
+   "y": 2.792,
+   "hits": 129,
+   "conf": 0.85,
+   "reward": 50,
+   "value": 50
+  },
+  {
+   "id": 226,
+   "label": "sphere",
+   "x": 1.553,
+   "y": -1.923,
+   "hits": 79,
+   "conf": 0.82,
+   "reward": 50,
+   "value": 50
+  },
+  {
+   "id": 227,
+   "label": "sphere",
+   "x": 6.626,
+   "y": -2.176,
+   "hits": 136,
+   "conf": 0.86,
+   "reward": 50,
+   "value": 50
+  },
+  {
+   "id": 233,
+   "label": "sphere",
+   "x": 2.735,
+   "y": -0.433,
+   "hits": 7,
+   "conf": 0.64,
+   "reward": 50,
+   "value": 50
+  }
+ ],
+ "plan": [
+  225,
+  224
+ ],
+ "plan_ms": 0.03,
+ "phase": "done",
+ "elapsed": 117.1,
+ "budget": 150.0,
+ "targets": [
+  {
+   "id": 224,
+   "label": "sphere",
+   "x": 3.018,
+   "y": 4.625,
+   "hits": 188,
+   "conf": 0.85,
+   "reward": 50
+  },
+  {
+   "id": 225,
+   "label": "sphere",
+   "x": 6.001,
+   "y": 2.792,
+   "hits": 129,
+   "conf": 0.85,
+   "reward": 50
+  },
+  {
+   "id": 226,
+   "label": "sphere",
+   "x": 1.548,
+   "y": -1.918,
+   "hits": 81,
+   "conf": 0.82,
+   "reward": 50
+  },
+  {
+   "id": 227,
+   "label": "sphere",
+   "x": 6.626,
+   "y": -2.176,
+   "hits": 136,
+   "conf": 0.86,
+   "reward": 50
+  },
+  {
+   "id": 233,
+   "label": "sphere",
+   "x": 2.824,
+   "y": -0.471,
+   "hits": 11,
+   "conf": 0.64,
+   "reward": 50
+  }
+ ],
+ "collected": [
+  225,
+  224
+ ],
+ "reward_collected": 100,
+ "time_s": 117.1
+}

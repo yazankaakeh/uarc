@@ -21,5 +21,6 @@ setup(
     tests_require=['pytest'],
     entry_points={'console_scripts': [
         'rover_adapter = uarc_rover.rover_adapter:main',
+            'map_pose = uarc_rover.map_pose:main',
     ]},
 )

@@ -1,0 +1,167 @@
+{
+ "planner": "nearest",
+ "events": [
+  {
+   "t": 20.2,
+   "ev": "survey",
+   "x": 3.0,
+   "y": -1.5,
+   "reached": true
+  },
+  {
+   "t": 43.3,
+   "ev": "survey",
+   "x": 6.0,
+   "y": -1.0,
+   "reached": true
+  },
+  {
+   "t": 65.4,
+   "ev": "survey",
+   "x": 6.0,
+   "y": 3.0,
+   "reached": true
+  },
+  {
+   "t": 86.4,
+   "ev": "survey",
+   "x": 2.5,
+   "y": 2.5,
+   "reached": true
+  },
+  {
+   "t": 102.5,
+   "ev": "visit",
+   "id": 250,
+   "label": "sphere",
+   "reached": true,
+   "collected": true
+  },
+  {
+   "t": 109.5,
+   "ev": "visit",
+   "id": 247,
+   "label": "cube",
+   "reached": true,
+   "collected": true
+  },
+  {
+   "t": 117.6,
+   "ev": "visit",
+   "id": 249,
+   "label": "cube",
+   "reached": true,
+   "collected": true
+  },
+  {
+   "t": 123.7,
+   "ev": "visit",
+   "id": 248,
+   "label": "sphere",
+   "reached": true,
+   "collected": true
+  }
+ ],
+ "found": [
+  {
+   "id": 247,
+   "label": "cube",
+   "x": 1.655,
+   "y": 0.712,
+   "hits": 65,
+   "conf": 0.88,
+   "reward": 10,
+   "value": 10
+  },
+  {
+   "id": 248,
+   "label": "sphere",
+   "x": 4.654,
+   "y": -1.962,
+   "hits": 95,
+   "conf": 0.85,
+   "reward": 50,
+   "value": 50
+  },
+  {
+   "id": 249,
+   "label": "cube",
+   "x": 4.289,
+   "y": -0.22,
+   "hits": 64,
+   "conf": 0.89,
+   "reward": 10,
+   "value": 10
+  },
+  {
+   "id": 250,
+   "label": "sphere",
+   "x": 1.561,
+   "y": 3.435,
+   "hits": 35,
+   "conf": 0.85,
+   "reward": 50,
+   "value": 50
+  }
+ ],
+ "plan": [
+  250,
+  247,
+  249,
+  248
+ ],
+ "plan_ms": 0.03,
+ "phase": "done",
+ "elapsed": 123.7,
+ "budget": 150.0,
+ "targets": [
+  {
+   "id": 4,
+   "label": "cube",
+   "x": 1.659,
+   "y": 0.775,
+   "hits": 80,
+   "conf": 0.89,
+   "reward": 10,
+   "views": 8
+  },
+  {
+   "id": 5,
+   "label": "sphere",
+   "x": 4.635,
+   "y": -1.921,
+   "hits": 162,
+   "conf": 0.85,
+   "reward": 50,
+   "views": 18
+  },
+  {
+   "id": 6,
+   "label": "cube",
+   "x": 4.191,
+   "y": -0.153,
+   "hits": 102,
+   "conf": 0.89,
+   "reward": 10,
+   "views": 10
+  },
+  {
+   "id": 7,
+   "label": "sphere",
+   "x": 1.586,
+   "y": 3.433,
+   "hits": 60,
+   "conf": 0.85,
+   "reward": 50,
+   "views": 5
+  }
+ ],
+ "collected": [
+  250,
+  247,
+  249,
+  248
+ ],
+ "reward_collected": 120,
+ "time_s": 123.7
+}

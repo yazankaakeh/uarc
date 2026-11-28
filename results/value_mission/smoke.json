@@ -1,0 +1,199 @@
+{
+ "planner": "value",
+ "events": [
+  {
+   "t": 21.2,
+   "ev": "survey",
+   "x": 3.0,
+   "y": -1.5,
+   "reached": true
+  },
+  {
+   "t": 44.4,
+   "ev": "survey",
+   "x": 6.0,
+   "y": -1.0,
+   "reached": true
+  },
+  {
+   "t": 68.7,
+   "ev": "survey",
+   "x": 6.0,
+   "y": 3.0,
+   "reached": true
+  },
+  {
+   "t": 89.7,
+   "ev": "survey",
+   "x": 2.5,
+   "y": 2.5,
+   "reached": true
+  },
+  {
+   "t": 103.1,
+   "ev": "visit",
+   "id": 10,
+   "label": "red_target",
+   "reached": true,
+   "collected": true
+  },
+  {
+   "t": 109.1,
+   "ev": "visit",
+   "id": 19,
+   "label": "red_target",
+   "reached": true,
+   "collected": false
+  },
+  {
+   "t": 112.1,
+   "ev": "visit",
+   "id": 14,
+   "label": "red_target",
+   "reached": true,
+   "collected": false
+  },
+  {
+   "t": 116.1,
+   "ev": "visit",
+   "id": 11,
+   "label": "red_target",
+   "reached": true,
+   "collected": false
+  },
+  {
+   "t": 122.1,
+   "ev": "visit",
+   "id": 12,
+   "label": "red_target",
+   "reached": true,
+   "collected": false
+  }
+ ],
+ "found": [
+  {
+   "id": 10,
+   "label": "red_target",
+   "x": 3.43,
+   "y": 2.338,
+   "hits": 15,
+   "conf": 0.6,
+   "reward": null,
+   "value": 10
+  },
+  {
+   "id": 11,
+   "label": "red_target",
+   "x": 2.431,
+   "y": -1.626,
+   "hits": 64,
+   "conf": 1.0,
+   "reward": null,
+   "value": 10
+  },
+  {
+   "id": 12,
+   "label": "red_target",
+   "x": 4.881,
+   "y": -1.424,
+   "hits": 96,
+   "conf": 1.0,
+   "reward": null,
+   "value": 10
+  },
+  {
+   "id": 14,
+   "label": "red_target",
+   "x": 2.186,
+   "y": -0.516,
+   "hits": 14,
+   "conf": 0.8,
+   "reward": null,
+   "value": 10
+  },
+  {
+   "id": 17,
+   "label": "red_target",
+   "x": 6.473,
+   "y": 4.303,
+   "hits": 101,
+   "conf": 1.0,
+   "reward": null,
+   "value": 10
+  },
+  {
+   "id": 18,
+   "label": "red_target",
+   "x": 7.026,
+   "y": 5.946,
+   "hits": 4,
+   "conf": 0.67,
+   "reward": null,
+   "value": 10
+  },
+  {
+   "id": 19,
+   "label": "red_target",
+   "x": 2.543,
+   "y": 0.008,
+   "hits": 3,
+   "conf": 0.82,
+   "reward": null,
+   "value": 10
+  }
+ ],
+ "plan": [
+  10,
+  19,
+  14,
+  11,
+  12
+ ],
+ "plan_ms": 11.92,
+ "phase": "done",
+ "elapsed": 122.1,
+ "budget": 150.0,
+ "targets": [
+  {
+   "id": 2,
+   "label": "red_target",
+   "x": 2.482,
+   "y": -1.585,
+   "hits": 88,
+   "conf": 1.0,
+   "reward": null
+  },
+  {
+   "id": 3,
+   "label": "red_target",
+   "x": 4.835,
+   "y": -1.459,
+   "hits": 107,
+   "conf": 1.0,
+   "reward": null
+  },
+  {
+   "id": 5,
+   "label": "red_target",
+   "x": 6.494,
+   "y": 4.298,
+   "hits": 74,
+   "conf": 1.0,
+   "reward": null
+  },
+  {
+   "id": 7,
+   "label": "red_target",
+   "x": 2.526,
+   "y": -0.203,
+   "hits": 11,
+   "conf": 0.82,
+   "reward": null
+  }
+ ],
+ "collected": [
+  10
+ ],
+ "reward_collected": 10,
+ "time_s": 122.1
+}

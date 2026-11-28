@@ -7,6 +7,7 @@ Parameters: image_topic, backend (color|yolo), yolo_weights, max_width, max_rate
 If YOLO cannot load (missing package/weights/GPU) it falls back to the color
 backend and logs the reason; the robotics stack is never affected.
 """
+import math
 import time
 
 import cv2
@@ -34,6 +35,7 @@ class PerceptionNode(Node):
         self.declare_parameter('max_width', 640)
         self.declare_parameter('max_rate_hz', 10.0)
         self.declare_parameter('hfov', 1.047)
+        self.declare_parameter('bearing_offset', 0.0)   # camera yaw on the robot (360 rig)
         gp = lambda k: self.get_parameter(k).value  # noqa: E731
         self.bridge = CvBridge()
         self.detector = ColorTargetDetector(gp('target_label'))
@@ -70,7 +72,8 @@ class PerceptionNode(Node):
         hfov = self.get_parameter('hfov').value
         for label, conf, x, y, w, h in dets:
             d = Detection(label=label, confidence=conf, x=x, y=y, width=w, height=h)
-            d.bearing = float(bearing_from_pixel(x + w / 2.0, bgr.shape[1], hfov))
+            b = bearing_from_pixel(x + w / 2.0, bgr.shape[1], hfov) + self.get_parameter('bearing_offset').value
+            d.bearing = float(math.atan2(math.sin(b), math.cos(b)))
             out.detections.append(d)
         self.pub.publish(out)
 

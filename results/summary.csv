@@ -1,5 +1,5 @@
 group,metric,unit,n,mean,median,p95,min,max,src
-ROS 2 latency (one-way est.),64 B payload,ms,500,0.6091018,0.5777,0.9138,0.3136,1.1233,latency/ros2_latency.csv
+ROS 2 latency (one-way est.),64 B payload,ms,941,0.7104908607863974,0.5702,1.7376,0.3136,3.9566,latency/ros2_latency.csv
 ROS 2 latency (one-way est.),1024 B payload,ms,500,0.6017878,0.57475,0.8682,0.363,1.0856,latency/ros2_latency.csv
 ROS 2 latency (one-way est.),65536 B payload,ms,500,0.6631592000000001,0.62015,0.9867,0.379,1.2458,latency/ros2_latency.csv
 ROS 2 latency (one-way est.),921600 B payload,ms,499,12.477648296593186,13.0225,14.5045,0.9062,15.0811,latency/ros2_latency.csv
@@ -65,10 +65,18 @@ Supervisory control [drone] drone_estop_20261118_011347,request -> mode change s
 Supervisory control [drone] drone_estop_20261118_011347,request -> command at adapter,ms,5,3.2,3.4,4.6,1.3,4.6,control/drone_estop_20261118_011347.csv
 Supervisory control [drone] drone_estop_20261118_011347,request -> vehicle response,ms,5,281.62,301.5,301.8,251.6,301.8,control/drone_estop_20261118_011347.csv
 Supervisory control [drone] drone_estop_20261118_011347,violations (sum),count,5,0,nan,nan,0,0,control/drone_estop_20261118_011347.csv
+Supervisory control [drone] drone_estop_20261127_201108,request -> mode change seen,ms,20,2.705,2.55,3.6,1.8,4.0,control/drone_estop_20261127_201108.csv
+Supervisory control [drone] drone_estop_20261127_201108,request -> command at adapter,ms,20,2.77,2.65,3.7,1.9,4.1,control/drone_estop_20261127_201108.csv
+Supervisory control [drone] drone_estop_20261127_201108,request -> vehicle response,ms,20,285.11,280.25,330.3,229.6,330.3,control/drone_estop_20261127_201108.csv
+Supervisory control [drone] drone_estop_20261127_201108,violations (sum),count,20,0,nan,nan,0,0,control/drone_estop_20261127_201108.csv
 Supervisory control [drone] drone_override_20261118_011347,request -> mode change seen,ms,5,2.48,2.2,3.7,2.0,3.7,control/drone_override_20261118_011347.csv
 Supervisory control [drone] drone_override_20261118_011347,request -> command at adapter,ms,5,1.64,1.5,2.7,1.1,2.7,control/drone_override_20261118_011347.csv
 Supervisory control [drone] drone_override_20261118_011347,request -> vehicle response,ms,5,1092.1,1131.8,1132.2,1032.0,1132.2,control/drone_override_20261118_011347.csv
 Supervisory control [drone] drone_override_20261118_011347,violations (sum),count,5,0,nan,nan,0,0,control/drone_override_20261118_011347.csv
+Supervisory control [drone] drone_override_20261127_201108,request -> mode change seen,ms,20,2.82,3.0,3.3,1.6,3.6,control/drone_override_20261127_201108.csv
+Supervisory control [drone] drone_override_20261127_201108,request -> command at adapter,ms,20,1.975,2.05,2.4,1.2,2.6,control/drone_override_20261127_201108.csv
+Supervisory control [drone] drone_override_20261127_201108,request -> vehicle response,ms,20,1068.79,1054.95,1154.2,1003.9,1154.7,control/drone_override_20261127_201108.csv
+Supervisory control [drone] drone_override_20261127_201108,violations (sum),count,20,0,nan,nan,0,0,control/drone_override_20261127_201108.csv
 Supervisory control [rover] estop_20261118_005603,request -> mode change seen,ms,10,5.59,4.65,12.3,2.7,12.3,control/estop_20261118_005603.csv
 Supervisory control [rover] estop_20261118_005603,request -> command at adapter,ms,10,5.64,4.75,12.6,2.1,12.6,control/estop_20261118_005603.csv
 Supervisory control [rover] estop_20261118_005603,request -> vehicle response,ms,10,284.97,287.8,398.0,166.4,398.0,control/estop_20261118_005603.csv
@@ -92,10 +100,52 @@ Supervisory control [rover] remote_d50_j10_l10_20261118_010149,violations (sum),
 Supervisory control [rover] remote_d50_j10_l30_20261118_010149,request -> command at adapter,ms,10,60.52,51.85,111.2,42.2,111.2,control/remote_d50_j10_l30_20261118_010149.csv
 Supervisory control [rover] remote_d50_j10_l30_20261118_010149,request -> vehicle response,ms,10,198.69,188.45,293.2,147.3,293.2,control/remote_d50_j10_l30_20261118_010149.csv
 Supervisory control [rover] remote_d50_j10_l30_20261118_010149,violations (sum),count,10,0,nan,nan,0,0,control/remote_d50_j10_l30_20261118_010149.csv
-Missions (drone),success rate,trials,5,1.0,nan,nan,5,5,missions/missions.csv
-Missions (drone),duration (successful),s,5,31.54,30.5,39.9,23.2,39.9,missions/missions.csv
-Missions (rover),success rate,trials,5,1.0,nan,nan,5,5,missions/missions.csv
-Missions (rover),duration (successful),s,5,19.380000000000003,19.6,20.2,18.0,20.2,missions/missions.csv
+Missions (drone),success rate,trials,26,1.0,nan,nan,26,26,missions/missions.csv
+Missions (drone),duration (successful),s,26,28.973846153846157,29.8,38.2,23.2,39.9,missions/missions.csv
+Missions (rover),success rate,trials,26,1.0,nan,nan,26,26,missions/missions.csv
+Missions (rover),duration (successful),s,26,19.13,19.12,20.42,17.34,20.98,missions/missions.csv
+Missions (rover [slam]),success rate,trials,9,1.0,nan,nan,9,9,missions/missions.csv
+Missions (rover [slam]),duration (successful),s,9,17.355555555555554,17.37,17.61,17.14,17.61,missions/missions.csv
+Missions (rover [wheel_odom]),success rate,trials,10,1.0,nan,nan,10,10,missions/missions.csv
+Missions (rover [wheel_odom]),duration (successful),s,10,19.544,19.485,20.54,18.18,20.54,missions/missions.csv
+Detection accuracy [color] color_20261127_211022,precision,ratio,507,1.0,nan,nan,62,62,detection/color_20261127_211022.csv
+Detection accuracy [color] color_20261127_211022,recall,ratio,507,1.0,nan,nan,62,62,detection/color_20261127_211022.csv
+Detection accuracy [color] color_20261127_211022,F1,ratio,507,1.0,nan,nan,62,507,detection/color_20261127_211022.csv
+Detection accuracy [color] color_20261127_211022,accuracy (scored frames),ratio,507,1.0,nan,nan,507,507,detection/color_20261127_211022.csv
+Detection accuracy [color] color_20261127_211022,bearing error (TP),deg,62,1.3224193548387095,1.03,2.75,0.15,4.74,detection/color_20261127_211022.csv
+Detection accuracy [color] color_20261127_211022,recall at 0-3 m,ratio,23,1.0,nan,nan,23,23,detection/color_20261127_211022.csv
+Detection accuracy [color] color_20261127_211022,recall at 3-6 m,ratio,25,1.0,nan,nan,25,25,detection/color_20261127_211022.csv
+Detection accuracy [color] color_20261127_211022,recall at 6-max m,ratio,14,1.0,nan,nan,14,14,detection/color_20261127_211022.csv
+Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,precision,ratio,771,0.9767441860465116,nan,nan,84,86,detection/yolo_20261127_211340.csv
+Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,recall,ratio,771,0.9882352941176471,nan,nan,84,85,detection/yolo_20261127_211340.csv
+Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,F1,ratio,771,0.9824561403508771,nan,nan,84,771,detection/yolo_20261127_211340.csv
+Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,accuracy (scored frames),ratio,771,0.9974059662775616,nan,nan,769,771,detection/yolo_20261127_211340.csv
+Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,bearing error (TP),deg,84,1.8540476190476192,1.66,3.97,0.01,4.66,detection/yolo_20261127_211340.csv
+Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,recall at 0-3 m,ratio,34,0.9705882352941176,nan,nan,33,34,detection/yolo_20261127_211340.csv
+Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,recall at 3-6 m,ratio,24,1.0,nan,nan,24,24,detection/yolo_20261127_211340.csv
+Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,recall at 6-max m,ratio,27,1.0,nan,nan,27,27,detection/yolo_20261127_211340.csv
+"Localization [slam] (slam run, 11 missions)",position error,m,2384,0.09001413590604027,0.1036,0.1622,0.0,1.1978,localization
+"Localization [slam] (slam run, 11 missions)",heading error,deg,2384,0.5633460570469799,0.495,1.301,0.0,32.502,localization
+"Localization [slam] (slam run, 11 missions)",final error / distance travelled (per mission),%,11,2.0143999624040285,2.240021721422753,2.6530058352558017,0.0,2.6530058352558017,localization
+"Localization [wheel] (slam run, 11 missions)",position error,m,2407,0.027768799335272123,0.0251,0.1083,0.0,0.2772,localization
+"Localization [wheel] (slam run, 11 missions)",heading error,deg,2407,0.5492014956377232,0.295,2.382,0.0,4.111,localization
+"Localization [wheel] (slam run, 11 missions)",final error / distance travelled (per mission),%,11,1.7147418080459267,1.4696702401954134,3.553390590949878,0.0,3.553390590949878,localization
+"Localization [wheel] (wheel-odom run, 40 missions)",position error,m,21011,1.6645161867593163,0.4042,7.7245,0.0,11.4784,localization
+"Localization [wheel] (wheel-odom run, 40 missions)",heading error,deg,21011,31.852048212840895,9.209,140.138,0.0,178.53,localization
+"Localization [wheel] (wheel-odom run, 40 missions)",final error / distance travelled (per mission),%,40,14.528165386207101,13.527892329405404,30.30507589602059,0.8330038223276658,49.25506350841058,localization
+Scene detection [color] scene_color_20261128_113333,precision,ratio,1047,0.9302769818529131,nan,nan,974,1047,scene/scene_color_20261128_113333.csv
+Scene detection [color] scene_color_20261128_113333,recall,ratio,1008,0.9662698412698413,nan,nan,974,1008,scene/scene_color_20261128_113333.csv
+Scene detection [color] scene_color_20261128_113333,recall cube,ratio,304,0.9605263157894737,nan,nan,292,304,scene/scene_color_20261128_113333.csv
+Scene detection [color] scene_color_20261128_113333,recall cylinder,ratio,233,0.927038626609442,nan,nan,216,233,scene/scene_color_20261128_113333.csv
+Scene detection [color] scene_color_20261128_113333,recall sphere,ratio,471,0.9893842887473461,nan,nan,466,471,scene/scene_color_20261128_113333.csv
+Scene detection [color] scene_color_20261128_113333,bearing error (TP),deg,974,1.141334702258727,0.9,3.02,0.0,4.95,scene/scene_color_20261128_113333.csv
+Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,precision,ratio,1039,0.944177093358999,nan,nan,981,1039,scene/scene_yolo_20261128_113333.csv
+Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,recall,ratio,1002,0.9790419161676647,nan,nan,981,1002,scene/scene_yolo_20261128_113333.csv
+Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,shape (class) accuracy of TPs,ratio,981,0.9806320081549439,nan,nan,962,981,scene/scene_yolo_20261128_113333.csv
+Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,recall cube,ratio,320,0.978125,nan,nan,313,320,scene/scene_yolo_20261128_113333.csv
+Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,recall cylinder,ratio,227,0.9383259911894273,nan,nan,213,227,scene/scene_yolo_20261128_113333.csv
+Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,recall sphere,ratio,455,1.0,nan,nan,455,455,scene/scene_yolo_20261128_113333.csv
+Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,bearing error (TP),deg,981,1.0286544342507646,0.92,2.21,0.0,4.63,scene/scene_yolo_20261128_113333.csv
 Software reuse (SLOC) [proposal_scope],rover: shared/(shared+specific),ratio,1,0.779,nan,nan,648,184,reuse/reuse.csv
 Software reuse (SLOC) [proposal_scope],drone: shared/(shared+specific),ratio,1,0.813,nan,nan,648,149,reuse/reuse.csv
 Software reuse (SLOC) [proposal_scope],overall: shared/(shared+specific),ratio,1,0.661,nan,nan,648,333,reuse/reuse.csv

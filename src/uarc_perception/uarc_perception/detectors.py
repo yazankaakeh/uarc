@@ -18,9 +18,10 @@ Det = Tuple[str, float, int, int, int, int]   # label, conf, x, y, w, h
 class ColorTargetDetector:
     name = 'color'
 
-    def __init__(self, label: str = 'red_target', min_area: int = 80):
+    def __init__(self, label: str = 'red_target', min_area: int = 80, merge_gap: float = 0.03):
         self.label = label
         self.min_area = min_area
+        self.merge_gap = merge_gap          # fraction of image width
 
     def detect(self, bgr: np.ndarray) -> List[Det]:
         hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
@@ -28,16 +29,31 @@ class ColorTargetDetector:
         m2 = cv2.inRange(hsv, (170, 120, 70), (180, 255, 255))
         mask = cv2.morphologyEx(m1 | m2, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        out = []
-        img_area = float(bgr.shape[0] * bgr.shape[1])
+        blobs = []                                   # [x0, y0, x1, y1, area]
         for c in contours:
             a = cv2.contourArea(c)
-            if a < self.min_area:
-                continue
-            x, y, w, h = cv2.boundingRect(c)
-            conf = float(min(1.0, 0.5 + 20.0 * a / img_area))
-            out.append((self.label, conf, x, y, w, h))
-        return out
+            if a >= self.min_area:
+                x, y, w, h = cv2.boundingRect(c)
+                blobs.append([x, y, x + w, y + h, a])
+        # One object split by an occluder (a drone arm, a pole) gives several blobs: merge blobs
+        # whose boxes touch or lie within `gap` pixels of each other.
+        gap = max(6, int(self.merge_gap * bgr.shape[1]))
+        merged = True
+        while merged and len(blobs) > 1:
+            merged = False
+            for i in range(len(blobs)):
+                for j in range(i + 1, len(blobs)):
+                    a, b = blobs[i], blobs[j]
+                    if a[0] - gap <= b[2] and b[0] - gap <= a[2] and a[1] - gap <= b[3] and b[1] - gap <= a[3]:
+                        blobs[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]), a[4] + b[4]]
+                        del blobs[j]
+                        merged = True
+                        break
+                if merged:
+                    break
+        img_area = float(bgr.shape[0] * bgr.shape[1])
+        return [(self.label, float(min(1.0, 0.5 + 20.0 * a / img_area)), x0, y0, x1 - x0, y1 - y0)
+                for x0, y0, x1, y1, a in blobs]
 
 
 class YoloDetector:

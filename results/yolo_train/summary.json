@@ -1,0 +1,13 @@
+{
+  "train_images": 609,
+  "val_images": 200,
+  "train_pos": 217,
+  "val_pos": 83,
+  "epochs": 60,
+  "imgsz": 320,
+  "precision": 0.997714345964798,
+  "recall": 1.0,
+  "mAP50": 0.995,
+  "mAP50_95": 0.7249925809107998,
+  "weights": "/home/yazan/uarc_ws/models/red_target_yolo11n.pt"
+}

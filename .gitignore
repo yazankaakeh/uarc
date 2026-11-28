@@ -15,3 +15,9 @@ models/
 *.onnx
 # development runs made before methodology fixes (not reported)
 results_dev/
+# auto-labelled image datasets (regenerate: scripts/run_trials.sh dataset | scene-dataset)
+datasets/
+# ultralytics scratch runs + training mosaics (summary.json, results.csv and curves are kept)
+runs/
+results/yolo_train*/**/train_batch*.jpg
+results/yolo_train*/**/val_batch*.jpg

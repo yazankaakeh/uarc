@@ -3,6 +3,7 @@
 Only reads measured data; prints nothing it did not find."""
 import csv
 import glob
+import re
 import math
 import os
 import statistics as st
@@ -81,14 +82,81 @@ for p in sorted(glob.glob(f'{R}/control/*.csv')):
 mp = f'{R}/missions/missions.csv'
 if os.path.exists(mp):
     d = read(mp)
-    for plat in sorted({r['platform'] for r in d}):
-        dd = [r for r in d if r['platform'] == plat]
+    def mkey(r):   # rover missions run with SLAM / wheel odometry are reported separately
+        m = re.match(r'rover_(slam|wheel_odom)_', r['tag'])
+        return r['platform'] + (f' [{m.group(1)}]' if m else '')
+    for plat in sorted({mkey(r) for r in d}):
+        dd = [r for r in d if mkey(r) == plat]
         ok = sum(r['success'] == 'True' for r in dd)
         rows.append(dict(group=f'Missions ({plat})', metric='success rate', unit='trials',
                          src='missions/missions.csv', n=len(dd), mean=ok / len(dd), median=float('nan'),
                          p95=float('nan'), min=ok, max=len(dd)))
         add(f'Missions ({plat})', 'duration (successful)', 's',
             [num(r['duration_s']) for r in dd if r['success'] == 'True'], mp)
+for p in sorted(glob.glob(f'{R}/detection/*.csv')):
+    d = read(p)
+    if not d:
+        continue
+    g = f"Detection accuracy [{d[0]['backend']}] {os.path.basename(p)[:-4]}"
+    c = {k: sum(k in r['outcome'].split('+') for r in d) for k in ('TP', 'FP', 'FN', 'TN', 'IGN')}
+    scored = len(d) - c['IGN']
+    prec = c['TP'] / (c['TP'] + c['FP']) if c['TP'] + c['FP'] else float('nan')
+    rec = c['TP'] / (c['TP'] + c['FN']) if c['TP'] + c['FN'] else float('nan')
+    f1 = 2 * prec * rec / (prec + rec) if prec + rec else float('nan')
+    for metric, val, lo, hi in (('precision', prec, c['TP'], c['TP'] + c['FP']),
+                                ('recall', rec, c['TP'], c['TP'] + c['FN']),
+                                ('F1', f1, c['TP'], scored),
+                                ('accuracy (scored frames)', (c['TP'] + c['TN']) / scored if scored else float('nan'),
+                                 c['TP'] + c['TN'], scored)):
+        rows.append(dict(group=g, metric=metric, unit='ratio', src=os.path.relpath(p, R), n=scored, mean=val,
+                         median=float('nan'), p95=float('nan'), min=lo, max=hi))
+    add(g, 'bearing error (TP)', 'deg', [num(r['err_deg']) for r in d if r['outcome'] == 'TP'], p)
+    for lo_m, hi_m in ((0, 3), (3, 6), (6, 99)):
+        band = [r for r in d if r['gt'] == 'pos' and lo_m <= float(r['dist_m']) < hi_m]
+        if band:
+            tp = sum(r['outcome'] == 'TP' for r in band)
+            rows.append(dict(group=g, metric=f'recall at {lo_m}-{hi_m if hi_m < 99 else "max"} m', unit='ratio',
+                             src=os.path.relpath(p, R), n=len(band), mean=tp / len(band), median=float('nan'),
+                             p95=float('nan'), min=tp, max=len(band)))
+# localization: pooled over all mission trials of one run mode (slam_* / wheel_odom_* files)
+pool = {}
+for p in sorted(glob.glob(f'{R}/localization/*.csv')):
+    mode = 'slam run' if os.path.basename(p).startswith('slam_') else 'wheel-odom run'
+    d = read(p)
+    for src in sorted({r['source'] for r in d}):
+        dd = [r for r in d if r['source'] == src]
+        e = pool.setdefault((src, mode), dict(pos=[], yaw=[], final=[], files=0))
+        e['pos'] += [num(r['pos_err_m']) for r in dd]
+        e['yaw'] += [num(r['yaw_err_deg']) for r in dd]
+        if dd and num(dd[-1]['dist_travelled_m']):
+            e['final'].append(100 * num(dd[-1]['pos_err_m']) / num(dd[-1]['dist_travelled_m']))
+        e['files'] += 1
+for (src, mode), e in sorted(pool.items()):
+    g = f'Localization [{src}] ({mode}, {e["files"]} missions)'
+    src_dir = f'{R}/localization'
+    add(g, 'position error', 'm', e['pos'], src_dir)
+    add(g, 'heading error', 'deg', e['yaw'], src_dir)
+    add(g, 'final error / distance travelled (per mission)', '%', e['final'], src_dir)
+for p in sorted(glob.glob(f'{R}/scene/*.csv')):
+    d = read(p)
+    if not d:
+        continue
+    b = next((r['backend'] for r in d if r['backend']), '?')
+    g = f'Scene detection [{b}] {os.path.basename(p)[:-4]}'
+    c = {k: sum(r['outcome'] == k for r in d) for k in ('TP', 'FP', 'FN')}
+    def ratio(metric, a, n, src=p):
+        rows.append(dict(group=g, metric=metric, unit='ratio', src=os.path.relpath(src, R), n=n,
+                         mean=a / n if n else float('nan'), median=float('nan'), p95=float('nan'), min=a, max=n))
+    ratio('precision', c['TP'], c['TP'] + c['FP'])
+    ratio('recall', c['TP'], c['TP'] + c['FN'])
+    cls = [r for r in d if r['outcome'] == 'TP' and r['class_ok'] in ('True', 'False')]
+    if cls:
+        ratio('shape (class) accuracy of TPs', sum(r['class_ok'] == 'True' for r in cls), len(cls))
+    for k in ('cube', 'cylinder', 'sphere'):
+        kk = [r for r in d if r['kind'] == k and r['outcome'] in ('TP', 'FN')]
+        if kk:
+            ratio(f'recall {k}', sum(r['outcome'] == 'TP' for r in kk), len(kk))
+    add(g, 'bearing error (TP)', 'deg', [num(r['err_deg']) for r in d if r['outcome'] == 'TP'], p)
 rp = f'{R}/reuse/reuse.csv'
 if os.path.exists(rp):
     last = {}

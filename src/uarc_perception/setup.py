@@ -21,5 +21,6 @@ setup(
     tests_require=['pytest'],
     entry_points={'console_scripts': [
         'perception_node = uarc_perception.perception_node:main',
+            'target_mapper = uarc_perception.target_mapper:main',
     ]},
 )
