@@ -36,6 +36,6 @@ run() {  # seed cams monitor(0|1) weights
   stop
 }
 for sd in 201 202 203 204 205 206 207 208 209 210; do echo "[360] value seed $sd"; run $sd 4 0 ~/uarc_ws/models/shapes360_yolo11n.pt; done
-for sd in 201 202 203; do echo "[360] compute seed $sd"; run $sd 1 1 ~/uarc_ws/models/shapes_yolo11n.pt; run $sd 4 1 ~/uarc_ws/models/shapes360_yolo11n.pt; done
+[ "${SKIP_COMPUTE:-0}" == 1 ] || for sd in 201 202 203; do echo "[360] compute seed $sd"; run $sd 1 1 ~/uarc_ws/models/shapes_yolo11n.pt; run $sd 4 1 ~/uarc_ws/models/shapes360_yolo11n.pt; done
 python3 "$S/score_value.py"; python3 "$S/summarize_results.py" > /dev/null
 echo CAM360_FINISHED

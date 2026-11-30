@@ -69,9 +69,11 @@ class SceneEval(Node):
             os.makedirs(f'{out}/images', exist_ok=True)
             os.makedirs(f'{out}/labels', exist_ok=True)
             if gp('rig360'):
+                # mast pose from models/uarc_rover_360/model.sdf: base_link (0.18, 0, 0.16) + sensor
+                # z 0.30 -> 0.18 m ahead of the model origin, 0.46 m high (v1 guessed 0.0 / 0.32)
                 self.set_parameters([rclpy.parameter.Parameter('hfov', value=1.5708),
-                                     rclpy.parameter.Parameter('camera_offset', value=0.0),
-                                     rclpy.parameter.Parameter('camera_height', value=0.32),
+                                     rclpy.parameter.Parameter('camera_offset', value=0.18),
+                                     rclpy.parameter.Parameter('camera_height', value=0.46),
                                      rclpy.parameter.Parameter('every_n', value=1)])
                 rig = (('/camera/image_raw', 0.0), ('/cam360/left/image_raw', 1.5708),
                        ('/cam360/back/image_raw', 3.1416), ('/cam360/right/image_raw', -1.5708))
@@ -156,8 +158,10 @@ class SceneEval(Node):
     def _scene(self, s, cam_yaw=0.0):
         """Visibility of every target from pose s: list of (target, status, reason, dist, bearing)."""
         g = self.get_parameter
+        # the camera sits camera_offset ahead of the base along the ROBOT heading (the 360 rig's
+        # mast carries all four cameras at one point) and looks along robot yaw + cam_yaw
+        cam = gt.camera(s.position.x, s.position.y, self._yaw(s), g('camera_offset').value)
         yaw = self._yaw(s) + cam_yaw
-        cam = gt.camera(s.position.x, s.position.y, yaw, g('camera_offset').value)
         walls = [gt.footprint(o) for o in self.objs if o['kind'] in ('obstacle', 'wall')]
         tg = [o for o in self.objs if o['kind'] in gt.CLASSES]
         out = []

@@ -53,7 +53,7 @@ def generate_launch_description():
                 output='screen', condition=is_slam,
                 parameters=[os.path.join(bring, 'config', 'slam_toolbox.yaml'), use_sim_time])
     target_mapper = Node(package='uarc_perception', executable='target_mapper', prefix=LaunchConfiguration('node_prefix'), parameters=[use_sim_time, {
-        'camera_offset': ParameterValue(PythonExpression(["0.0 if '", LaunchConfiguration('cameras'),
+        'camera_offset': ParameterValue(PythonExpression(["0.18 if '", LaunchConfiguration('cameras'),
                                                          "' == '4' else 0.29"]), value_type=float),
         'image_width': ParameterValue(PythonExpression(["320 if '", LaunchConfiguration('cameras'), "' == '4' else 640"]), value_type=int),
         'hfov': ParameterValue(PythonExpression(["1.5708 if '", LaunchConfiguration('cameras'), "' == '4' else 1.047"]), value_type=float)}])
