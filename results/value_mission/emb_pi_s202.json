@@ -1,0 +1,76 @@
+{
+ "planner": "value",
+ "events": [
+  {
+   "t": 20.5,
+   "ev": "survey",
+   "x": 3.0,
+   "y": -1.5,
+   "reached": true
+  },
+  {
+   "t": 44.9,
+   "ev": "survey",
+   "x": 6.0,
+   "y": -1.0,
+   "reached": true
+  },
+  {
+   "t": 70.1,
+   "ev": "survey",
+   "x": 6.0,
+   "y": 3.0,
+   "reached": true
+  },
+  {
+   "t": 88.3,
+   "ev": "visit",
+   "id": 16,
+   "label": "sphere",
+   "reached": true,
+   "collected": true
+  }
+ ],
+ "platform": "rover",
+ "found": [
+  {
+   "id": 16,
+   "label": "sphere",
+   "x": 7.134,
+   "y": 4.675,
+   "hits": 37,
+   "conf": 0.69,
+   "reward": 50,
+   "t_first": 60.3,
+   "views": 6,
+   "value": 50,
+   "p_real": 0.617,
+   "reward_nominal": 50
+  }
+ ],
+ "plan": [
+  16
+ ],
+ "plan_ms": 0.02,
+ "phase": "done",
+ "elapsed": 88.3,
+ "budget": 150.0,
+ "targets": [
+  {
+   "id": 16,
+   "label": "sphere",
+   "x": 7.125,
+   "y": 4.67,
+   "hits": 57,
+   "conf": 0.84,
+   "reward": 50,
+   "t_first": 60.3,
+   "views": 8
+  }
+ ],
+ "collected": [
+  16
+ ],
+ "reward_collected": 50,
+ "time_s": 88.3
+}

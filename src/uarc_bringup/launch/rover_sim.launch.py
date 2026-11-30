@@ -39,7 +39,7 @@ def generate_launch_description():
                      parameters=[{'config_file': os.path.join(sim, 'config', 'rover_bridge_360.yaml')},
                                  use_sim_time], output='screen')
     # localization:=ground_truth (default, simulation assumption) | wheel_odom (DiffDrive odometry)
-    rover = Node(package='uarc_rover', executable='rover_adapter', output='screen',
+    rover = Node(package='uarc_rover', executable='rover_adapter', prefix=LaunchConfiguration('node_prefix'), output='screen',
                  parameters=[use_sim_time, {'odom_topic': PythonExpression(
                      ["{'ground_truth': '/ground_truth/odom', 'slam': '/slam/odom'}.get('",
                       LaunchConfiguration('localization'), "', '/odom')"])}])
@@ -49,16 +49,16 @@ def generate_launch_description():
     lidar_tf = Node(package='tf2_ros', executable='static_transform_publisher', condition=is_slam,
                     arguments=['--x', '0.1', '--z', '0.12', '--frame-id', 'base_link',
                                '--child-frame-id', 'lidar_link'], parameters=[use_sim_time])
-    slam = Node(package='slam_toolbox', executable='async_slam_toolbox_node', name='slam_toolbox',
+    slam = Node(package='slam_toolbox', executable='async_slam_toolbox_node', prefix=LaunchConfiguration('node_prefix'), name='slam_toolbox',
                 output='screen', condition=is_slam,
                 parameters=[os.path.join(bring, 'config', 'slam_toolbox.yaml'), use_sim_time])
-    target_mapper = Node(package='uarc_perception', executable='target_mapper', parameters=[use_sim_time, {
+    target_mapper = Node(package='uarc_perception', executable='target_mapper', prefix=LaunchConfiguration('node_prefix'), parameters=[use_sim_time, {
         'camera_offset': ParameterValue(PythonExpression(["0.0 if '", LaunchConfiguration('cameras'),
                                                          "' == '4' else 0.29"]), value_type=float),
         'image_width': ParameterValue(PythonExpression(["320 if '", LaunchConfiguration('cameras'), "' == '4' else 640"]), value_type=int),
         'hfov': ParameterValue(PythonExpression(["1.5708 if '", LaunchConfiguration('cameras'), "' == '4' else 1.047"]), value_type=float)}])
-    lidar_mapper = Node(package='uarc_perception', executable='lidar_mapper', parameters=[use_sim_time])
-    map_pose = Node(package='uarc_rover', executable='map_pose', condition=is_slam, parameters=[use_sim_time])
+    lidar_mapper = Node(package='uarc_perception', executable='lidar_mapper', prefix=LaunchConfiguration('node_prefix'), parameters=[use_sim_time])
+    map_pose = Node(package='uarc_rover', executable='map_pose', prefix=LaunchConfiguration('node_prefix'), condition=is_slam, parameters=[use_sim_time])
     def perception_node(context):
         # YOLO lives in the UARC venv (~/uarc_ws/.venv); expose its site-packages only to this node
         backend = LaunchConfiguration('backend').perform(context)
@@ -67,26 +67,31 @@ def generate_launch_description():
         if backend == 'yolo' and os.path.isdir(venv_site):
             env['PYTHONPATH'] = venv_site + os.pathsep + os.environ.get('PYTHONPATH', '')
         common = [os.path.join(bring, 'config', 'perception.yaml'), use_sim_time,
-                  {'backend': backend, 'yolo_weights': LaunchConfiguration('yolo_weights').perform(context)}]
+                  {'backend': backend, 'yolo_weights': LaunchConfiguration('yolo_weights').perform(context),
+                   'queue_depth': int(LaunchConfiguration('perception_queue').perform(context))}]
         cond = IfCondition(LaunchConfiguration('perception'))
         if LaunchConfiguration('cameras').perform(context) == '4':
             rig = (('front', '/camera/image_raw', 0.0), ('left', '/cam360/left/image_raw', 1.5708),
                    ('back', '/cam360/back/image_raw', 3.1416), ('right', '/cam360/right/image_raw', -1.5708))
-            return [Node(package='uarc_perception', executable='perception_node', name=f'uarc_perception_{n}',
+            return [Node(package='uarc_perception', executable='perception_node', name=f'uarc_perception_{n}', prefix=LaunchConfiguration('node_prefix'), 
                          output='screen', condition=cond, additional_env=env,
                          parameters=common + [{'image_topic': t, 'hfov': 1.5708, 'bearing_offset': o}])
                     for n, t, o in rig]
-        return [Node(package='uarc_perception', executable='perception_node', output='screen',
+        return [Node(package='uarc_perception', executable='perception_node', output='screen', prefix=LaunchConfiguration('node_prefix'), 
                      condition=cond, additional_env=env, parameters=common)]
     perception = OpaqueFunction(function=perception_node)
-    mission = Node(package='uarc_core', executable='mission_manager', output='screen',
+    mission = Node(package='uarc_core', executable='mission_manager', prefix=LaunchConfiguration('node_prefix'), output='screen',
                    parameters=[os.path.join(bring, 'config', 'rover_mission.yaml'), use_sim_time,
                                {'auto_start': LaunchConfiguration('mission')}])
-    mode = Node(package='uarc_core', executable='mode_manager', output='screen',
+    mode = Node(package='uarc_core', executable='mode_manager', prefix=LaunchConfiguration('node_prefix'), output='screen',
                 parameters=[use_sim_time, {'initial_mode': PythonExpression(
                     ["'AUTONOMOUS' if '", LaunchConfiguration('mission'), "' == 'true' else '", LaunchConfiguration('initial_mode'), "'"])}])
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false'),
+        # run the robot-computer nodes under a resource profile (scripts/run_embedded.sh), e.g.
+        # 'systemd-run --user --scope -q --slice=uarc_pi.slice taskset -c 0-3'; Gazebo is not limited
+        DeclareLaunchArgument('node_prefix', default_value=''),
+        DeclareLaunchArgument('perception_queue', default_value='5', description='image queue depth (1 = newest frame only)'),
         DeclareLaunchArgument('initial_mode', default_value='HOLD', description='HOLD | MANUAL | AUTONOMOUS (mission:=true forces AUTONOMOUS)'),
         DeclareLaunchArgument('mission', default_value='false', description='auto-start demo mission'),
         DeclareLaunchArgument('perception', default_value='true'),

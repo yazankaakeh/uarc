@@ -15,7 +15,7 @@ import numpy as np
 import rclpy
 from cv_bridge import CvBridge
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import HistoryPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import Image
 
 from uarc_interfaces.msg import Detection, DetectionArray
@@ -36,6 +36,7 @@ class PerceptionNode(Node):
         self.declare_parameter('max_rate_hz', 10.0)
         self.declare_parameter('hfov', 1.047)
         self.declare_parameter('bearing_offset', 0.0)   # camera yaw on the robot (360 rig)
+        self.declare_parameter('queue_depth', 5)        # image subscription depth (sensor-data QoS default)
         gp = lambda k: self.get_parameter(k).value  # noqa: E731
         self.bridge = CvBridge()
         self.detector = ColorTargetDetector(gp('target_label'))
@@ -48,7 +49,12 @@ class PerceptionNode(Node):
             except Exception as e:
                 self.get_logger().warn(f'YOLO unavailable ({e}); falling back to color backend')
         self.pub = self.create_publisher(DetectionArray, '/uarc/detections', 10)
-        self.create_subscription(Image, gp('image_topic'), self._on_image, qos_profile_sensor_data)
+        # queue_depth 1 = always work on the NEWEST frame. With a slow detector (YOLO on a small CPU)
+        # a deeper queue makes every result late by depth x processing time (measured: 0.7 s at
+        # depth 5 on the pi profile); on a fast machine the depth makes no difference.
+        qos = QoSProfile(depth=int(gp('queue_depth')), reliability=qos_profile_sensor_data.reliability,
+                         durability=qos_profile_sensor_data.durability, history=HistoryPolicy.KEEP_LAST)
+        self.create_subscription(Image, gp('image_topic'), self._on_image, qos)
         self.min_period = 1.0 / max(0.1, gp('max_rate_hz'))
         self.last = 0.0
         self.get_logger().info(f'perception: backend={self.detector.name} topic={gp("image_topic")}')

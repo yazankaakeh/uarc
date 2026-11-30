@@ -1,0 +1,83 @@
+{
+ "planner": "value",
+ "events": [
+  {
+   "t": 19.9,
+   "ev": "survey",
+   "x": 3.0,
+   "y": -1.5,
+   "reached": true
+  },
+  {
+   "t": 43.1,
+   "ev": "survey",
+   "x": 6.0,
+   "y": -1.0,
+   "reached": true
+  },
+  {
+   "t": 66.1,
+   "ev": "survey",
+   "x": 6.0,
+   "y": 3.0,
+   "reached": true
+  },
+  {
+   "t": 93.5,
+   "ev": "survey",
+   "x": 2.5,
+   "y": 2.5,
+   "reached": true
+  },
+  {
+   "t": 109.8,
+   "ev": "visit",
+   "id": 20,
+   "label": "cube",
+   "reached": true,
+   "collected": true
+  }
+ ],
+ "platform": "rover",
+ "found": [
+  {
+   "id": 20,
+   "label": "cube",
+   "x": 1.523,
+   "y": 2.664,
+   "hits": 21,
+   "conf": 0.88,
+   "reward": 10,
+   "t_first": 102.2,
+   "views": 3,
+   "value": 10,
+   "p_real": 0.35,
+   "reward_nominal": 10
+  }
+ ],
+ "plan": [
+  20
+ ],
+ "plan_ms": 0.06,
+ "phase": "done",
+ "elapsed": 109.8,
+ "budget": 150.0,
+ "targets": [
+  {
+   "id": 20,
+   "label": "cube",
+   "x": 1.52,
+   "y": 2.648,
+   "hits": 33,
+   "conf": 0.88,
+   "reward": 10,
+   "t_first": 102.2,
+   "views": 3
+  }
+ ],
+ "collected": [
+  20
+ ],
+ "reward_collected": 10,
+ "time_s": 109.8
+}
