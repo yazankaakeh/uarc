@@ -9,6 +9,13 @@ class within `assoc_m` are merged into one track (running mean); a track is publ
 `min_hits` observations. Output: /uarc/targets (std_msgs/String, JSON, latched):
   [{"id", "label", "x", "y", "hits", "conf", "reward"}]
 Rewards: cube 10, cylinder 20, sphere 50; 'red_target' (colour detector: class unknown) -> null.
+
+mode:=ground (drone, downward camera, no lidar): the range comes from the altitude instead. The
+pixel centre of a detection is cast as a ray and intersected with the plane at the target's
+centre height:  forward = h * (cy - v) / f,  right = h * (u - cx) / f,  h = altitude + cam_z - z_t.
+Image up = vehicle forward (PX4 x500_mono_cam_down). Detections are used only while the vehicle
+is nearly still (`ground_max_speed`), because the downward camera tilts with the airframe when it
+accelerates and RobotState carries no roll/pitch.
 """
 import json
 import math
@@ -44,7 +51,16 @@ class TargetMapper(Node):
         self.declare_parameter('hfov', 1.047)
         self.declare_parameter('range_ratio_max', 1.6)
         self.declare_parameter('labels', ['cube', 'cylinder', 'sphere', 'red_target'])
+        self.declare_parameter('mode', 'lidar')          # lidar (rover) | ground (drone, down camera)
+        self.declare_parameter('image_height', 480)
+        self.declare_parameter('cam_z', 0.10)            # camera above the vehicle origin (m)
+        self.declare_parameter('target_z', 0.22)         # mean centre height of the targets (m)
+        self.declare_parameter('ground_max_speed', 0.3)  # m/s: only map while hovering
+        self.declare_parameter('ground_min_alt', 1.0)    # m: no mapping during take-off / landing
+        self.declare_parameter('flip_forward', False)    # mounting sign checks (verified in sim)
+        self.declare_parameter('flip_right', False)
         self.scan, self.state, self.tracks, self.next_id, self.rejected = None, None, [], 1, 0
+        self.cand_pub = self.create_publisher(String, '/uarc/targets/candidates', 10)
         self.pub = self.create_publisher(String, '/uarc/targets', QoSProfile(
             depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.create_subscription(LaserScan, '/scan', lambda m: setattr(self, 'scan', m), qos_profile_sensor_data)
@@ -80,17 +96,40 @@ class TargetMapper(Node):
         c, s = math.cos(st.yaw), math.sin(st.yaw)
         return st.position.x + c * px - s * py, st.position.y + s * px + c * py
 
+    def _locate_ground(self, d, half):
+        """Object centre (world) from a downward-camera detection and the altitude."""
+        st, gp = self.state, lambda k: self.get_parameter(k).value  # noqa: E731
+        if math.hypot(st.velocity.x, st.velocity.y) > gp('ground_max_speed') or st.position.z < gp('ground_min_alt'):
+            return None
+        W, H = gp('image_width'), gp('image_height')
+        f = (W / 2.0) / math.tan(gp('hfov') / 2.0)
+        h = st.position.z + gp('cam_z') - gp('target_z')
+        if d.x <= 2 or d.y <= 2 or d.x + d.width >= W - 2 or d.y + d.height >= H - 2:
+            return None                                       # cut by the image border
+        u, v = d.x + d.width / 2.0, d.y + d.height / 2.0
+        fwd = h * (H / 2.0 - v) / f * (-1 if gp('flip_forward') else 1)
+        left = -h * (u - W / 2.0) / f * (-1 if gp('flip_right') else 1)
+        if gp('size_check') and d.width > 2:
+            exp = f * 2 * half / max(0.3, h - half)          # expected box width (top face)
+            ratio = max(exp, d.width) / max(1e-3, min(exp, d.width))
+            if ratio > gp('range_ratio_max'):
+                self.rejected += 1
+                return None
+        c, s = math.cos(st.yaw), math.sin(st.yaw)
+        return st.position.x + c * fwd - s * left, st.position.y + s * fwd + c * left
+
     def _on_det(self, msg):
         if self.state is None:
             return
+        ground = self.get_parameter('mode').value == 'ground'
         for d in msg.detections:
             if d.label not in self.get_parameter('labels').value:
                 continue
             half = HALF.get(d.label, 0.2)
-            p = self._locate(d.bearing, half)
+            p = self._locate_ground(d, half) if ground else self._locate(d.bearing, half)
             if p is None:
                 continue
-            if self.get_parameter('size_check').value and d.width > 2:
+            if not ground and self.get_parameter('size_check').value and d.width > 2:
                 W, hf = self.get_parameter('image_width').value, self.get_parameter('hfov').value
                 f = (W / 2.0) / math.tan(hf / 2.0)
                 cam_range = f * 2 * half / d.width
@@ -114,7 +153,8 @@ class TargetMapper(Node):
             else:
                 self.tracks.append(dict(id=self.next_id, label=d.label, x=p[0], y=p[1], hits=1,
                                         conf=d.confidence, reward=REWARD.get(d.label),
-                                        views=[(self.state.position.x, self.state.position.y)]))
+                                        views=[(self.state.position.x, self.state.position.y)],
+                                        t_first=round(self.get_clock().now().nanoseconds * 1e-9, 1)))
                 self.next_id += 1
 
     def _publish(self):
@@ -123,6 +163,10 @@ class TargetMapper(Node):
                if t['hits'] >= self.get_parameter('min_hits').value
                and len(t['views']) >= self.get_parameter('min_views').value]
         self.pub.publish(String(data=json.dumps(out)))
+        ids = {t['id'] for t in out}
+        cand = [dict(id=t['id'], label=t['label'], x=round(t['x'], 3), y=round(t['y'], 3), hits=t['hits'],
+                     views=len(t['views']), reward=t['reward']) for t in self.tracks if t['id'] not in ids]
+        self.cand_pub.publish(String(data=json.dumps(cand)))
 
 
 def main():

@@ -68,6 +68,7 @@ class MissionStateMachine:
         self.min_confidence = min_confidence
         self.settle_speed = settle_speed
         self._landing = False
+        self.hold_at_end = False
         self.state = IDLE
         self.tracker: Optional[WaypointTracker] = None
         self.cruise_alt = 0.0
@@ -79,7 +80,8 @@ class MissionStateMachine:
 
     # ---------------------------------------------------------------- control API
     def start(self, waypoints: Sequence[Sequence[float]], now: float, target_label: str = '',
-              cruise_altitude: float = 2.5, max_speed: float = 0.0) -> Tuple[bool, str]:
+              cruise_altitude: float = 2.5, max_speed: float = 0.0,
+              hold_at_end: bool = False) -> Tuple[bool, str]:
         if self.state not in (IDLE, DONE, ABORTED):
             return False, f'mission already running (state={self.state})'
         if not waypoints:
@@ -91,6 +93,7 @@ class MissionStateMachine:
             wps.append((float(w[0]), float(w[1]), float(z)))
         self.tracker = WaypointTracker(wps, self.tolerance, use_z=False)
         self.speed = max_speed
+        self.hold_at_end = bool(hold_at_end)
         self._takeoff_xy = None
         self._landing = False
         self.result = MissionResult(state=PREPARE, t_start=now, waypoints_total=len(wps),
@@ -150,6 +153,13 @@ class MissionStateMachine:
                 return self._once(Goal(CMD_GOTO, self.tracker.current, self.speed), now)
 
         if self.state == FINISH:
+            if self.can_fly and self.hold_at_end:
+                # multi-leg missions (value mission): settle and keep hovering over the last waypoint
+                last = self.tracker.waypoints[-1]
+                if v.speed > self.settle_speed:
+                    return self._once(Goal(CMD_GOTO, last, self.speed), now)
+                self._complete(now)
+                return Goal(CMD_GOTO, last, self.speed)
             if self.can_fly:
                 if not v.airborne and not v.armed:
                     return self._complete(now)

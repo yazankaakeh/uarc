@@ -85,8 +85,9 @@ class MissionManager(Node):
             for d in m.detections:
                 self.sm.on_detection(d.label, d.confidence, self._now())
 
-    def _start(self, wps, label, alt):
-        ok, msg = self.sm.start(wps, self._now(), label, alt, self.get_parameter('max_speed').value)
+    def _start(self, wps, label, alt, hold_at_end=False):
+        ok, msg = self.sm.start(wps, self._now(), label, alt, self.get_parameter('max_speed').value,
+                                hold_at_end=hold_at_end)
         self.get_logger().info(f'start mission: {ok} {msg}')
         return ok, msg
 
@@ -95,7 +96,8 @@ class MissionManager(Node):
             resp.accepted, resp.message = False, 'no vehicle capabilities received yet'
             return resp
         wps = [(p.x, p.y, p.z) for p in req.waypoints]
-        resp.accepted, resp.message = self._start(wps, req.target_label, req.cruise_altitude or 2.5)
+        resp.accepted, resp.message = self._start(wps, req.target_label, req.cruise_altitude or 2.5,
+                                                  req.hold_at_end)
         return resp
 
     def _srv_abort(self, req, resp):

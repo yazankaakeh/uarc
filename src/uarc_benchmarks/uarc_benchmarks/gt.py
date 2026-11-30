@@ -97,3 +97,41 @@ def project_box(t, cam, yaw, cam_z, hfov, W, H):
         us.append(W / 2.0 - f * yc / xc)
         vs.append(H / 2.0 - f * wz / xc)
     return max(0.0, min(us)), max(0.0, min(vs)), min(float(W), max(us)), min(float(H), max(vs))
+
+
+# ------------------------------------------------------------------ downward camera (drone)
+def project_box_down(t, cam, yaw, hfov, W, H):
+    """Pixel box of the object's silhouette in a nadir camera at cam=(x, y, z), image up = heading.
+    Returns (x0, y0, x1, y1, cut, inside): cut is True if the silhouette crosses the image border,
+    inside = fraction of the unclipped box area that lies in the image."""
+    f = (W / 2.0) / math.tan(hfov / 2.0)
+    c, s = math.cos(yaw), math.sin(yaw)
+    us, vs = [], []
+    for px, py, pz in surface_points(t):
+        rx, ry, depth = px - cam[0], py - cam[1], cam[2] - pz
+        if depth <= 0.05:
+            return None
+        fwd, left = c * rx + s * ry, -s * rx + c * ry
+        us.append(W / 2.0 - f * left / depth)
+        vs.append(H / 2.0 - f * fwd / depth)
+    x0, y0, x1, y1 = min(us), min(vs), max(us), max(vs)
+    cut = x0 < 1 or y0 < 1 or x1 > W - 1 or y1 > H - 1
+    cx0, cy0, cx1, cy1 = max(0.0, x0), max(0.0, y0), min(float(W), x1), min(float(H), y1)
+    inside = max(0.0, cx1 - cx0) * max(0.0, cy1 - cy0) / max(1e-6, (x1 - x0) * (y1 - y0))
+    return cx0, cy0, cx1, cy1, cut, inside
+
+
+def occluded_down(t, cam, boxes3d, n=40):
+    """Fraction (0..1) of rays camera -> 5 points on the target's top that pass through an obstacle.
+    boxes3d: (xmin, ymin, xmax, ymax, height)."""
+    r, ztop = t['sx'] / 2 * 0.8, t['z'] + t['h'] / 2
+    pts = [(t['x'], t['y'])] + [(t['x'] + dx, t['y'] + dy) for dx, dy in ((r, 0), (-r, 0), (0, r), (0, -r))]
+    hit = 0
+    for qx, qy in pts:
+        for k in range(1, n):
+            a = k / n
+            x, y, z = cam[0] + a * (qx - cam[0]), cam[1] + a * (qy - cam[1]), cam[2] + a * (ztop - cam[2])
+            if any(b[0] <= x <= b[2] and b[1] <= y <= b[3] and z <= b[4] for b in boxes3d):
+                hit += 1
+                break
+    return hit / len(pts)

@@ -93,6 +93,20 @@ class ValueMission(Node):
         dp('default_reward', 10)
         dp('approach_m', 0.45)                 # stop this far in front of the target surface
         dp('collect_m', 1.25)                  # approach 0.45 + half size + goal tolerance 0.35 + margin
+        # platform:=drone (same planner and targets; only the motion primitives differ):
+        #   explore = take off and hover `dwell_s` over each survey point (downward camera, no spin)
+        #   collect = hover straight over the target (approach 0, collect_m ~ 0.6 horizontally)
+        #   end     = fly home and land (after the result is written)
+        dp('platform', 'rover')                # rover | drone
+        dp('cruise_altitude', 5.0)
+        dp('dwell_s', 3.0)
+        # drone values of the shared parameters (used instead when platform:=drone): from 5 m the
+        # camera footprint is ~8.7 x 11.6 m, three survey points + the take-off point give every
+        # target two viewpoints (the mapper's min_views)
+        dp('drone_survey', [2.5, 0.5, 5.5, 0.5, 4.0, 3.5])   # at 5 m every arena point is seen twice
+        dp('drone_plan_speed', 1.0)
+        dp('drone_per_goal_s', 6.0)                            # measured: ~8 s for a 2 m leg
+        dp('drone_collect_m', 0.6)
         self.state, self.targets, self.mstat, self.scanning = None, [], None, False
         self.create_subscription(RobotState, '/uarc/robot_state', lambda m: setattr(self, 'state', m), 10)
         self.create_subscription(String, '/uarc/targets', self._on_targets, LATCHED)
@@ -163,25 +177,42 @@ class ValueMission(Node):
         return (self.state.position.x, self.state.position.y)
 
     # ------------------------------------------------------------------ actions
-    def goto(self, x, y, timeout=None):
-        """Drive to (x, y) with the normal mission manager; True if reached."""
+    def drone(self):
+        return self.get_parameter('platform').value == 'drone'
+
+    def goto(self, x, y, timeout=None, land=False):
+        """Move to (x, y) with the normal mission manager; True if reached."""
         if timeout is None:
-            timeout = math.dist(self.pos(), (x, y)) / 0.12 + 15.0
-        timeout = min(timeout, max(0.0, self.left()))
+            timeout = (math.dist(self.pos(), (x, y)) / 0.5 + 40.0) if self.drone() else \
+                math.dist(self.pos(), (x, y)) / 0.12 + 15.0
+        if not land:
+            timeout = min(timeout, max(0.0, self.left()))
+        # wait for THIS mission's status: know the previous one first (latched DONE must not count;
+        # t_start is on the mission manager's clock, which is sim time on the rover)
+        self._spin(2.0, until=lambda: self.mstat is not None)
         prev = (self.mstat or {}).get('t_start')
         self._mode(ControlMode.MODE_AUTONOMOUS)
-        r = self._call(self.mission_cli, SetMission.Request(waypoints=[Point(x=float(x), y=float(y))], target_label=''))
+        r = self._call(self.mission_cli, SetMission.Request(
+            waypoints=[Point(x=float(x), y=float(y))], target_label='',
+            cruise_altitude=float(self.get_parameter('cruise_altitude').value),
+            hold_at_end=self.drone() and not land))
         if not r or not r.accepted:
             return False
         done = self._spin(timeout, until=lambda: self.mstat and self.mstat.get('t_start') not in (None, prev)
                           and self.mstat.get('state') in ('DONE', 'ABORTED'))
         if not done:
-            self._call(self.abort_cli, Trigger.Request())
+            # HOLD first: the mode manager then drops the abort's LAND/STOP goal, so a drone keeps
+            # hovering; the abort only resets the mission state for the next leg
             self._mode(ControlMode.MODE_HOLD)
+            self._call(self.abort_cli, Trigger.Request())
             return False
         return bool(self.mstat.get('success'))
 
     def spin360(self):
+        if self.drone():                 # downward camera: hover still (mapper uses still frames)
+            self._mode(ControlMode.MODE_HOLD)
+            self._spin(min(self.get_parameter('dwell_s').value, max(0.0, self.left())))
+            return
         self._mode(ControlMode.MODE_HOLD)
         self._spin(0.5)
         self._mode(ControlMode.MODE_MANUAL)
@@ -199,9 +230,15 @@ class ValueMission(Node):
         self.reset_pub.publish(String(data='reset'))
         self._spin(1.0)
         self.t0 = time.time()
-        gp = lambda k: self.get_parameter(k).value  # noqa: E731
+        drone_keys = ('survey', 'plan_speed', 'per_goal_s', 'collect_m')
+        gp = lambda k: self.get_parameter(('drone_' + k) if self.drone() and k in drone_keys else k).value  # noqa: E731
+        self.log['platform'] = gp('platform')
         # 1 explore -------------------------------------------------------------
         self.status('explore')
+        home = self.pos()
+        if self.drone():                 # take off and climb to the survey altitude over the start
+            ok = self.goto(*home, timeout=60.0)
+            self.log['events'].append(dict(t=round(self.elapsed(), 1), ev='takeoff', reached=ok))
         self.spin360()
         flat = list(gp('survey'))
         for x, y in zip(flat[0::2], flat[1::2]):
@@ -233,7 +270,7 @@ class ValueMission(Node):
                 break
             px, py = self.pos()
             d = math.dist((px, py), (t['x'], t['y']))
-            back = HALF.get(t['label'], 0.2) + gp('approach_m')
+            back = 0.0 if self.drone() else HALF.get(t['label'], 0.2) + gp('approach_m')
             ax, ay = (t['x'] - (t['x'] - px) / d * back, t['y'] - (t['y'] - py) / d * back) if d > back else (px, py)
             ok = self.goto(ax, ay)
             near = math.dist(self.pos(), (t['x'], t['y'])) <= gp('collect_m')
@@ -251,6 +288,9 @@ class ValueMission(Node):
             json.dump(res, f, indent=1)
         self.get_logger().info(f'done: planner={gp("planner")} found={len(found)} collected={collected} '
                                f'reward={reward} time={res["time_s"]}s')
+        if self.drone():                 # not part of the scored mission: go home and land
+            self.goto(*home, timeout=90.0, land=True)
+            self._mode(ControlMode.MODE_HOLD)
 
 
 def main():

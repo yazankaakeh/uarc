@@ -24,7 +24,10 @@ import xml.etree.ElementTree as ET
 WS = os.path.expanduser('~/uarc_ws')
 STATE = os.path.join(WS, 'log', 'scenario.json')
 WORLD_SDF = os.path.join(WS, 'src', 'uarc_simulation', 'worlds', 'uarc_rover_world.sdf')
-WORLD = 'uarc_rover_world'
+# Gazebo world the objects live in: the rover world, or PX4's 'default' world for the drone
+# (run_drone_sim.sh sets UARC_GZ_WORLD=default and copies the rover arena into it, so both
+# robots work in the same arena)
+WORLD = os.environ.get('UARC_GZ_WORLD', 'uarc_rover_world')
 TARGETS = {   # kind: (reward, half extent in x/y, centre height)
     'cube': (10, 0.20, 0.20),
     'cylinder': (20, 0.20, 0.25),
@@ -82,15 +85,26 @@ def boxes(st=None):
 
 # ------------------------------------------------------------------ gazebo
 def _gz(service, reqtype, req):
-    r = subprocess.run(['gz', 'service', '-s', f'/world/{WORLD}/{service}', '--reqtype', reqtype,
-                        '--reptype', 'gz.msgs.Boolean', '--timeout', '3000', '--req', req],
-                       capture_output=True, text=True, timeout=10)
+    try:
+        r = subprocess.run(['gz', 'service', '-s', f'/world/{WORLD}/{service}', '--reqtype', reqtype,
+                            '--reptype', 'gz.msgs.Boolean', '--timeout', '5000', '--req', req],
+                           capture_output=True, text=True, timeout=15)
+    except subprocess.TimeoutExpired:
+        return False
     return 'true' in r.stdout
+
+
+def _exists(name):
+    try:
+        r = subprocess.run(['gz', 'model', '--list'], capture_output=True, text=True, timeout=15)
+    except subprocess.TimeoutExpired:
+        return False
+    return any(line.strip().lstrip('- ').strip() == name for line in r.stdout.splitlines())
 
 
 def sdf_for(o):
     k = o['kind']
-    if k == 'obstacle':
+    if k in ('obstacle', 'wall'):
         geo, mat = f'<box><size>{o["sx"]} {o["sy"]} {o["h"]}</size></box>', GREY
     elif k == 'cube':
         geo, mat = f'<box><size>{o["sx"]} {o["sy"]} {o["h"]}</size></box>', RED
@@ -123,8 +137,11 @@ def add(kind, x, y, **kw):
     st = load()
     while any(p['name'] == o['name'] for p in st['objects']):
         o['name'] += 'b'
-    if not _gz('create', 'gz.msgs.EntityFactory', "sdf: '" + sdf_for(o) + "'"):
-        raise RuntimeError('gazebo did not accept the object (is the rover simulation running?)')
+    # a busy simulator (PX4 + camera rendering) sometimes misses the service timeout: retry, and
+    # count a create whose reply was lost but whose model now exists as done
+    if not any(_gz('create', 'gz.msgs.EntityFactory', "sdf: '" + sdf_for(o) + "'") or _exists(o['name'])
+               for _ in range(3)):
+        raise RuntimeError('gazebo did not accept the object (is the simulation running?)')
     st['objects'].append(o)
     save(st)
     return o
@@ -135,7 +152,9 @@ def remove(name):
     o = next((p for p in st['objects'] if p['name'] == name), None)
     if o is None or o['kind'] == 'wall':
         return False
-    _gz('remove', 'gz.msgs.Entity', f'name: "{name}" type: MODEL')
+    for _ in range(3):
+        if _gz('remove', 'gz.msgs.Entity', f'name: "{name}" type: MODEL') or not _exists(name):
+            break
     st['objects'] = [p for p in st['objects'] if p['name'] != name]
     save(st)
     return True
@@ -159,6 +178,15 @@ def clear():
 
 def reset():
     save({'seed': None, 'objects': defaults()})
+
+
+def spawn_defaults():
+    """Create the rover arena (walls, obstacles, red target) in the current world (drone sim)."""
+    reset()
+    ok = 0
+    for o in load()['objects']:
+        ok += _gz('create', 'gz.msgs.EntityFactory', "sdf: '" + sdf_for(o) + "'")
+    return ok
 
 
 def random_scenario(seed, n_obs=5, n_tgt=3, keep_default=False, avoid=()):
@@ -196,6 +224,7 @@ def main():
     sp.add_parser('list')
     sp.add_parser('reset')
     sp.add_parser('clear')
+    sp.add_parser('spawn-defaults')
     a = sp.add_parser('add')
     a.add_argument('kind', choices=['obstacle'] + list(TARGETS))
     a.add_argument('x', type=float)
@@ -215,6 +244,8 @@ def main():
         reset()
     elif a.cmd == 'clear':
         clear()
+    elif a.cmd == 'spawn-defaults':
+        print(f'{spawn_defaults()} objects created in world {WORLD}')
     elif a.cmd == 'add':
         print(add(a.kind, a.x, a.y))
     elif a.cmd == 'remove':

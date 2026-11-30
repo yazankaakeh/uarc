@@ -1,0 +1,166 @@
+{
+ "planner": "nearest",
+ "events": [
+  {
+   "t": 14.4,
+   "ev": "takeoff",
+   "reached": true
+  },
+  {
+   "t": 25.4,
+   "ev": "survey",
+   "x": 2.5,
+   "y": 0.5,
+   "reached": true
+  },
+  {
+   "t": 36.4,
+   "ev": "survey",
+   "x": 5.5,
+   "y": 0.5,
+   "reached": true
+  },
+  {
+   "t": 48.4,
+   "ev": "survey",
+   "x": 4.0,
+   "y": 3.5,
+   "reached": true
+  },
+  {
+   "t": 58.5,
+   "ev": "visit",
+   "id": 2,
+   "label": "sphere",
+   "reached": true,
+   "collected": true
+  },
+  {
+   "t": 66.4,
+   "ev": "visit",
+   "id": 4,
+   "label": "sphere",
+   "reached": true,
+   "collected": true
+  }
+ ],
+ "platform": "drone",
+ "found": [
+  {
+   "id": 1,
+   "label": "sphere",
+   "x": 1.395,
+   "y": -2.105,
+   "hits": 83,
+   "conf": 0.89,
+   "reward": 50,
+   "t_first": 1795981729.3,
+   "views": 3,
+   "value": 50,
+   "p_real": 1.0,
+   "reward_nominal": 50
+  },
+  {
+   "id": 2,
+   "label": "sphere",
+   "x": 2.98,
+   "y": 4.785,
+   "hits": 65,
+   "conf": 0.88,
+   "reward": 50,
+   "t_first": 1795981733.8,
+   "views": 4,
+   "value": 50,
+   "p_real": 1.0,
+   "reward_nominal": 50
+  },
+  {
+   "id": 3,
+   "label": "sphere",
+   "x": 6.575,
+   "y": -2.336,
+   "hits": 19,
+   "conf": 0.9,
+   "reward": 50,
+   "t_first": 1795981744.8,
+   "views": 2,
+   "value": 50,
+   "p_real": 0.211,
+   "reward_nominal": 50
+  },
+  {
+   "id": 4,
+   "label": "sphere",
+   "x": 6.045,
+   "y": 2.898,
+   "hits": 49,
+   "conf": 0.9,
+   "reward": 50,
+   "t_first": 1795981744.8,
+   "views": 3,
+   "value": 50,
+   "p_real": 0.817,
+   "reward_nominal": 50
+  }
+ ],
+ "plan": [
+  2,
+  4
+ ],
+ "plan_ms": 0.04,
+ "phase": "done",
+ "elapsed": 66.4,
+ "budget": 75.0,
+ "targets": [
+  {
+   "id": 1,
+   "label": "sphere",
+   "x": 1.395,
+   "y": -2.105,
+   "hits": 83,
+   "conf": 0.89,
+   "reward": 50,
+   "t_first": 1795981729.3,
+   "views": 3
+  },
+  {
+   "id": 2,
+   "label": "sphere",
+   "x": 2.946,
+   "y": 4.712,
+   "hits": 81,
+   "conf": 0.88,
+   "reward": 50,
+   "t_first": 1795981733.8,
+   "views": 5
+  },
+  {
+   "id": 3,
+   "label": "sphere",
+   "x": 6.575,
+   "y": -2.336,
+   "hits": 19,
+   "conf": 0.9,
+   "reward": 50,
+   "t_first": 1795981744.8,
+   "views": 2
+  },
+  {
+   "id": 4,
+   "label": "sphere",
+   "x": 6.054,
+   "y": 2.836,
+   "hits": 66,
+   "conf": 0.9,
+   "reward": 50,
+   "t_first": 1795981744.8,
+   "views": 5
+  }
+ ],
+ "collected": [
+  2,
+  4
+ ],
+ "reward_collected": 100,
+ "time_s": 66.4
+}

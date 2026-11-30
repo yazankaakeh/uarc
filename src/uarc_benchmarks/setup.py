@@ -31,5 +31,7 @@ setup(
         'dataset_collector = uarc_benchmarks.dataset_collector:main',
         'localization_error = uarc_benchmarks.localization_error:main',
         'scene_eval = uarc_benchmarks.scene_eval:main',
+        'aerial_dataset = uarc_benchmarks.aerial_dataset:main',
+        'gz_truth = uarc_benchmarks.gz_truth:main',
     ]},
 )

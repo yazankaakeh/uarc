@@ -1,0 +1,18 @@
+{
+  "train_images": 416,
+  "val_images": 86,
+  "train_pos": 412,
+  "val_pos": 86,
+  "epochs": 60,
+  "imgsz": 640,
+  "precision": 0.9966868927963691,
+  "recall": 1.0,
+  "mAP50": 0.995,
+  "mAP50_95": 0.7093454391504369,
+  "weights": "/home/yazan/uarc_ws/models/shapes_down_yolo11n.pt",
+  "per_class_mAP50": {
+    "cube": 0.995,
+    "cylinder": 0.995,
+    "sphere": 0.995
+  }
+}

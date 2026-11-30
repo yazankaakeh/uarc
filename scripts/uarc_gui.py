@@ -33,6 +33,7 @@ from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.qos import qos_profile_sensor_data
+from nav_msgs.msg import OccupancyGrid
 from sensor_msgs.msg import Image
 from std_msgs.msg import Bool, String
 from std_srvs.srv import Trigger
@@ -78,7 +79,14 @@ class GuiNode(Node):
             self.create_subscription(Image, topic, lambda m, t=topic: self._on_img(t, m),
                                      qos_profile_sensor_data)
         self.targets, self.vm = [], None
-        self.create_subscription(String, '/uarc/targets', lambda m: setattr(self, 'targets', json.loads(m.data)), LATCHED)
+        self.cands, self.discoveries = [], {}   # id -> {label, reward, x, y, t, err}
+        self.create_subscription(String, '/uarc/targets/candidates', lambda m: setattr(self, 'cands', json.loads(m.data)), 10)
+        self.grids = {}          # source -> OccupancyGrid ('uarc': lidar mapper, 'slam': slam_toolbox)
+        self.create_subscription(OccupancyGrid, '/uarc/map', lambda m: self.grids.__setitem__('uarc', (m, time.time())), LATCHED)
+        self.create_subscription(OccupancyGrid, '/map', lambda m: self.grids.__setitem__('slam', (m, time.time())),
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
+        self.map_reset = self.create_publisher(String, '/uarc/map/reset', 10)
+        self.create_subscription(String, '/uarc/targets', self._on_targets, LATCHED)
         self.create_subscription(String, '/uarc/value_mission/status', lambda m: setattr(self, 'vm', json.loads(m.data)), LATCHED)
         self.create_timer(0.1, self._heartbeat)
 
@@ -107,9 +115,52 @@ class GuiNode(Node):
             for b in det.get('boxes', []):
                 x, y, w, h = [int(v * sc) for v in b[1:5]]
                 cv2.rectangle(bgr, (x, y), (x + w, y + h), (60, 220, 90), 2)
-                cv2.putText(bgr, f'{b[0]} {b[5]:.2f}', (x, max(14, y - 6)), cv2.FONT_HERSHEY_SIMPLEX,
+                val = {'cube': 10, 'cylinder': 20, 'sphere': 50}.get(b[0])
+                cv2.putText(bgr, f'{b[0]}{" " + str(val) + "pt" if val else ""} {b[5]:.2f}', (x, max(14, y - 6)), cv2.FONT_HERSHEY_SIMPLEX,
                             0.5, (60, 220, 90), 1, cv2.LINE_AA)
         return seq, cv2.imencode('.jpg', bgr, [cv2.IMWRITE_JPEG_QUALITY, 75])[1].tobytes()
+
+    def _on_targets(self, m):
+        self.targets = json.loads(m.data)
+        if not self.targets:
+            self.discoveries = {}                # mapper was reset (new mission / world)
+        truth = [o for o in scen.load()['objects'] if o.get('reward', 0) > 0]
+        for t in self.targets:
+            best = min(truth, key=lambda o: math.hypot(o['x'] - t['x'], o['y'] - t['y']), default=None)
+            err = math.hypot(best['x'] - t['x'], best['y'] - t['y']) if best else None
+            real = best if err is not None and err <= 0.6 else None
+            d = self.discoveries.get(t['id'])
+            if d is None:
+                d = self.discoveries[t['id']] = dict(id=t['id'], t=time.time(), first_seen=t.get('t_first'))
+            d.update(label=t['label'], reward=t.get('reward'), x=t['x'], y=t['y'], hits=t['hits'], views=t.get('views'),
+                     err_m=round(err, 3) if real else None, true_kind=real['kind'] if real else None,
+                     true_reward=real['reward'] if real else None, real=bool(real))
+
+    def grid_png(self, src):
+        """Robot map as RGBA PNG (unknown transparent, free dark, occupied light) + its geometry."""
+        g = self.grids.get(src) or (self.grids.get('slam') if src == 'auto' else None) or self.grids.get('uarc')
+        if src == 'auto':
+            g = self.grids.get('slam') or self.grids.get('uarc')
+        if not g:
+            return None, None
+        m = g[0]
+        a = np.asarray(m.data, np.int16).reshape(m.info.height, m.info.width)
+        img = np.zeros((m.info.height, m.info.width, 4), np.uint8)
+        free, occ = (a >= 0) & (a < 35), a >= 65
+        unsure = (a >= 35) & (a < 65)
+        k3 = np.ones((3, 3), np.uint8)
+        # beams 1 deg apart leave gaps further out: close small holes in the free space (display only)
+        free = cv2.morphologyEx(free.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)).astype(bool)
+        occ = cv2.dilate(occ.astype(np.uint8), k3).astype(bool)
+        free &= ~occ
+        img[free] = (95, 175, 120, 190)                # BGRA: green = seen and free
+        img[unsure & ~free] = (90, 120, 150, 150)
+        img[occ] = (250, 250, 255, 255)                # white = wall / obstacle
+        img = img[::-1]                                 # row 0 = top (max y)
+        info = dict(source='slam' if g is self.grids.get('slam') else 'uarc', res=m.info.resolution,
+                    x0=m.info.origin.position.x, y0=m.info.origin.position.y, w=m.info.width, h=m.info.height,
+                    known=round(float((a >= 0).mean()) * 100, 1), age=round(time.time() - g[1], 1))
+        return cv2.imencode('.png', img)[1].tobytes(), info
 
     # inputs ------------------------------------------------------------------
     def _on_mode(self, m):
@@ -224,7 +275,8 @@ class GuiNode(Node):
             if det:
                 det = dict(det, rate_hz=round(len(self.det_times) / 2.0, 1))
                 det.pop('boxes', None)
-            return {'targets': self.targets, 'vm': self.vm,
+            return {'targets': self.targets, 'vm': self.vm, 'cands': self.cands,
+                    'discoveries': sorted(self.discoveries.values(), key=lambda d: d['t']),
                     'mode': self.mode, 'state': fresh(self.state), 'mission': self.mission,
                     'det': det, 'teleop': now < self.teleop_until, 'vel': self.vel}
 
@@ -236,6 +288,7 @@ class Procs:
     def __init__(self):
         LOGDIR.mkdir(parents=True, exist_ok=True)
         self.p = {}       # slot -> (Popen, label, logfile, start)
+        self.ready = {}   # slot -> seconds until the robot answered
         self.lock = threading.Lock()
 
     def start(self, slot, label, argv):
@@ -250,6 +303,7 @@ class Procs:
             proc = subprocess.Popen(argv, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                     cwd=str(WS), start_new_session=True)
             self.p[slot] = (proc, label, log, time.time())
+            self.ready.pop(slot, None)
             return True, f'started {label}'
 
     def stop(self, slot):
@@ -275,8 +329,12 @@ class Procs:
         out = {}
         with self.lock:
             for slot, (proc, label, log, t0) in self.p.items():
+                if slot == 'sim' and proc.poll() is None and slot not in self.ready:
+                    if NODE.snapshot()['state'] is not None:
+                        self.ready[slot] = round(time.time() - t0)
+
                 rc = proc.poll()
-                out[slot] = {'label': label, 'running': rc is None, 'rc': rc,
+                out[slot] = {'label': label, 'running': rc is None, 'rc': rc, 'ready_s': self.ready.get(slot),
                              'uptime_s': round(time.time() - t0), 'log': log.name}
         return out
 
@@ -297,18 +355,33 @@ class Procs:
 
 def sim_argv(o):
     if o.get('platform') == 'drone':
-        return ['bash', str(SCRIPTS / 'run_drone_sim.sh'),
-                'headless' if o.get('headless') else 'gui',
-                'mission' if o.get('mission') else 'nomission',
-                'gz_x500_mono_cam' if o.get('camera') else 'gz_x500']
+        cam = {True: 'front', False: 'none'}.get(o.get('camera'), o.get('camera'))
+        vehicle = {'down': 'gz_x500_mono_cam_down', 'front': 'gz_x500_mono_cam'}.get(cam, 'gz_x500')
+        env = ['env', f'UARC_BACKEND={"yolo" if o.get("backend") == "yolo" else "color"}']
+        if o.get('backend') == 'yolo':
+            # downward camera: the aerial 3-shape model (trained on auto-labelled drone views)
+            for w in (('shapes_down_yolo11n.pt',) if cam == 'down' else ()) + ('shapes_yolo11n.pt',):
+                if (WS / 'models' / w).exists():
+                    env.append(f'UARC_YOLO={WS / "models" / w}')
+                    break
+        # the scenario engine (map, add/remove, random worlds) follows the simulation's world
+        scen.WORLD = 'default' if cam == 'down' else 'uarc_rover_world'
+        return env + ['bash', str(SCRIPTS / 'run_drone_sim.sh'),
+                      'headless' if o.get('headless') else 'gui',
+                      'mission' if o.get('mission') else 'nomission', vehicle]
+    scen.WORLD = 'uarc_rover_world'
     argv = ['bash', str(SCRIPTS / 'run_rover_sim.sh'),
             f'headless:={"true" if o.get("headless") else "false"}',
             f'mission:={"true" if o.get("mission") else "false"}',
             f'backend:={"yolo" if o.get("backend") == "yolo" else "color"}',
             f'localization:={o.get("localization") if o.get("localization") in ("slam", "wheel_odom") else "ground_truth"}',
             f'cameras:={"4" if str(o.get("cameras")) == "4" else "1"}']
-    if o.get('backend') == 'yolo' and (WS / 'models' / 'red_target_yolo11n.pt').exists():
-        argv.append(f'yolo_weights:={WS / "models" / "red_target_yolo11n.pt"}')
+    if o.get('backend') == 'yolo':
+        # the 3-shape model (cube / cylinder / sphere -> rewards); 360 rig has its own model
+        for w in (('shapes360_yolo11n.pt',) if str(o.get('cameras')) == '4' else ()) + ('shapes_yolo11n.pt', 'red_target_yolo11n.pt'):
+            if (WS / 'models' / w).exists():
+                argv.append(f'yolo_weights:={WS / "models" / w}')
+                break
     return argv
 
 
@@ -402,8 +475,23 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {'ros': NODE.snapshot(), 'procs': PROCS.status()})
         elif self.path.startswith('/api/log/'):
             self._send(200, {'text': PROCS.tail(self.path.rsplit('/', 1)[-1])})
+        elif self.path.startswith('/api/camera.jpg'):
+            seq, jpg = NODE.frame_jpeg()
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/jpeg')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Frame-Seq', str(seq))
+            self.send_header('Content-Length', str(len(jpg)))
+            self.end_headers()
+            self.wfile.write(jpg)
         elif self.path.startswith('/api/camera.mjpg'):
             self._mjpeg()
+        elif self.path.startswith('/api/robotmap.png'):
+            png, _ = NODE.grid_png('auto')
+            self._send(200, png, 'image/png') if png else self._send(404, {'ok': False})
+        elif self.path == '/api/robotmap':
+            _, info = NODE.grid_png('auto')
+            self._send(200, info or {})
         elif self.path == '/api/world':
             self._send(200, read_world())
         elif self.path == '/api/results':
@@ -455,14 +543,22 @@ class Handler(BaseHTTPRequestHandler):
                     return self._ok(False, 'add at least one waypoint')
                 self._ok(*NODE.set_mission(wps, body.get('target', ''), body.get('alt', 2.5)))
             elif p == '/api/value':
+                if NODE.snapshot()['state'] is None:
+                    return self._ok(False, 'no robot yet: start a simulation and wait for HOLD first')
+                plat = NODE.snapshot()['state'].get('platform')
+                if plat == 'drone' and scen.WORLD != 'default':
+                    return self._ok(False, 'drone value missions need the downward camera (Camera: downward)')
                 pl = body.get('planner') if body.get('planner') in ('nearest', 'expected') else 'value'
                 b = float(body.get('budget', 180))
-                self._ok(*PROCS.start('task', f'value mission ({pl})', ['ros2', 'run', 'uarc_core', 'value_mission',
-                    '--ros-args', '-p', f'planner:={pl}', '-p', f'budget_s:={b}', '-p', f'tag:=gui_{pl}_{int(time.time())}']))
+                self._ok(*PROCS.start('task', f'{plat} value mission ({pl})', ['ros2', 'run', 'uarc_core', 'value_mission',
+                    '--ros-args', '-p', f'planner:={pl}', '-p', f'budget_s:={b}', '-p', f'platform:={plat}',
+                    '-p', f'tag:=gui_{plat}_{pl}_{int(time.time())}']))
             elif p == '/api/value/stop':
                 PROCS.stop('task')
                 NODE.set_mode('HOLD')
                 self._ok(True, 'value mission stopped')
+            elif p.startswith('/api/scenario/') and NODE.snapshot()['state'] is None:
+                self._ok(False, 'start the rover simulation first')
             elif p == '/api/scenario/add':
                 o = scen.add(body['kind'], round(float(body['x']), 2), round(float(body['y']), 2))
                 self._ok(True, f"added {o['name']} ({o['kind']}, reward {o['reward']})")
@@ -470,12 +566,18 @@ class Handler(BaseHTTPRequestHandler):
                 n = scen.remove_near(float(body['x']), float(body['y']))
                 self._ok(bool(n), f'removed {n}' if n else 'nothing there')
             elif p == '/api/scenario/random':
+                st = NODE.snapshot()['state']
+                avoid = [(st['x'], st['y'])] if st else []      # never spawn on top of the robot
                 objs = scen.random_scenario(int(body.get('seed', 0)), int(body.get('obstacles', 5)),
-                                            int(body.get('targets', 3)))
+                                            int(body.get('targets', 3)), avoid=avoid)
+                NODE.map_reset.publish(String(data='reset'))     # new world -> the robot's map starts over
                 self._ok(True, f"random world (seed {body.get('seed', 0)}): {len(objs)} objects")
             elif p == '/api/scenario/clear':
                 scen.clear()
                 self._ok(True, 'cleared (walls kept)')
+            elif p == '/api/robotmap/reset':
+                NODE.map_reset.publish(String(data='reset'))
+                self._ok(True, 'robot map cleared')
             elif p == '/api/abort':
                 self._ok(*NODE.abort())
             elif p == '/api/bench/start':
@@ -566,12 +668,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <main id="ops">
  <section class="card c4"><h2>Simulation</h2>
   <div class="row"><span class="seg" id="plat"><button class="on" data-v="rover">Rover</button><button data-v="drone">Drone (PX4)</button></span></div>
-  <div class="row"><label><input type="checkbox" id="gui" checked> Gazebo window</label>
+  <div class="row"><label title="not needed: camera and maps are in this page; headless starts faster"><input type="checkbox" id="gui"> Gazebo window (slower)</label>
    <label><input type="checkbox" id="mission"> auto-start demo mission</label></div>
-  <div class="row rover-only"><label>Detector</label><select id="backend"><option value="color">colour (fast)</option><option value="yolo">YOLO11n (trained on red target)</option></select></div>
+  <div class="row"><label>Detector</label><select id="backend"><option value="color">colour (fast)</option><option value="yolo">YOLO11n (trained: cube / cylinder / sphere)</option></select></div>
   <div class="row rover-only"><label>Localization</label><select id="loc"><option value="ground_truth">ground truth (Gazebo)</option><option value="slam">SLAM (lidar, slam_toolbox)</option><option value="wheel_odom">wheel odometry</option></select></div>
   <div class="row rover-only"><label>Cameras</label><select id="cams"><option value="1">1 front (640x480, 60 deg)</option><option value="4">4 = 360 deg (320x240 each, 90 deg)</option></select></div>
-  <div class="row drone-only hide"><label><input type="checkbox" id="camera" checked> camera + red target</label></div>
+  <div class="row drone-only hide"><label>Camera</label><select id="dcam"><option value="down">downward + rover arena (targets, value mission)</option><option value="front">front + red target</option><option value="none">none</option></select></div>
   <div class="row"><button class="b p" onclick="startSim()">Start</button><button class="b d" onclick="post('/api/sim/stop')">Stop all</button></div>
   <div class="row hint"><span class="dot" id="simDot"></span><span id="simTxt">not running</span></div>
  </section>
@@ -595,16 +697,18 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
  <section class="card c6"><h2>Camera <span class="hint" id="camHint"></span></h2>
   <div style="background:#0d1117;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:4/3">
-   <img id="cam" src="/api/camera.mjpg" style="width:100%;height:100%;object-fit:contain;display:block" alt="camera"></div>
+   <img id="cam" src="/api/camera.jpg" style="width:100%;height:100%;object-fit:contain;display:block" alt="camera"></div>
   <div class="hint" style="margin-top:6px">Live robot camera. Green boxes are the perception detections.</div></section>
- <section class="card c6"><h2>Map (top view) <button class="b" style="float:right;padding:3px 9px;font-size:12px" onclick="trail=[]">clear trail</button></h2>
+ <section class="card c6"><h2>Map (top view) <button class="b" style="float:right;padding:3px 9px;font-size:12px" onclick="trail=[]">clear trail</button><span class="seg" id="mview" style="float:right;margin-right:8px"><button data-v="truth">Truth</button><button data-v="robot">Robot's map</button><button class="on" data-v="both">Both</button></span><button class="b" style="float:right;padding:3px 9px;font-size:12px;margin-right:8px" onclick="post('/api/robotmap/reset')">reset map</button></h2>
   <canvas id="map" style="width:100%;aspect-ratio:4/3;background:#0d1117;border:1px solid var(--line);border-radius:8px;display:block"></canvas>
-  <div class="hint" style="margin-top:6px">Robot (arrow) with camera field of view, path driven, obstacles, red target and mission waypoints. Grid = 1 m.</div></section>
+  <div class="hint" style="margin-top:6px">Robot (arrow) with camera field of view, path driven, obstacles, targets and waypoints. Grid = 1 m. <b>Robot's map</b> = what the lidar has revealed (green free, white walls, dark = never seen); orange rings = targets the robot located. <span id="rmInfo" class="mono"></span></div></section>
  <section class="card c12"><h2>Scenario <span class="hint">pick a tool, then click on the map</span></h2>
   <div class="row"><span class="seg" id="tool"><button class="on" data-v="">none</button><button data-v="obstacle">Obstacle</button><button data-v="cube">Cube · 10</button><button data-v="cylinder">Cylinder · 20</button><button data-v="sphere">Sphere · 50</button><button data-v="erase">Erase</button></span>
    <label>seed</label><input id="seed" value="1" style="width:56px"><label>obstacles</label><input id="nobs" value="5" style="width:44px"><label>targets</label><input id="ntgt" value="3" style="width:44px">
-   <button class="b" onclick="post('/api/scenario/random',{seed:+$('#seed').value,obstacles:+$('#nobs').value,targets:+$('#ntgt').value}).then(loadWorld)">Random world</button><button class="b d" onclick="post('/api/scenario/clear').then(loadWorld)">Clear all</button><span class="hint" id="scenInfo"></span></div>
+   <button class="b" onclick="toast('building random world…');post('/api/scenario/random',{seed:+$('#seed').value,obstacles:+$('#nobs').value,targets:+$('#ntgt').value}).then(loadWorld)">Random world</button><button class="b d" onclick="post('/api/scenario/clear').then(loadWorld)">Clear all</button><span class="hint" id="scenInfo"></span></div>
   <div class="row"><b style="font-size:13px">Value mission</b><label>planner</label><select id="planner"><option value="value">value-aware</option><option value="expected">expected value (reward x confidence)</option><option value="nearest">nearest-first (baseline)</option></select><label>time budget (s)</label><input id="budget" value="180" style="width:60px"><button class="b p" onclick="post('/api/value',{planner:$('#planner').value,budget:+$('#budget').value})">Start</button><button class="b d" onclick="post('/api/value/stop')">Stop</button><span class="hint mono" id="vmInfo"></span></div></section>
+ <section class="card c12"><h2>Discoveries <span class="hint">targets the robot found and located (gold on the map). Error = distance to the real object.</span></h2>
+  <table id="disc"><tr><td class="hint">nothing found yet: start a value mission or drive the rover around</td></tr></table></section>
  <section class="card c5"><h2>Robot state</h2><div class="kv mono" id="state"><div>—</div><div>no /uarc/robot_state</div></div></section>
 
  <section class="card c7"><h2>Mission</h2>
@@ -662,7 +766,7 @@ async function post(url,body){try{const r=await fetch(url,{method:'POST',headers
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));['ops','bench','res'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.tab));if(b.dataset.tab==='res')loadResults()});
 $$('#plat button').forEach(b=>b.onclick=()=>{platform=b.dataset.v;$$('#plat button').forEach(x=>x.classList.toggle('on',x===b));showPlat(platform)});
 function showPlat(p){$$('.drone-only').forEach(e=>e.classList.toggle('hide',p!=='drone'));$$('.rover-only').forEach(e=>e.classList.toggle('hide',p!=='rover'))}
-function startSim(){post('/api/sim/start',{platform,headless:!$('#gui').checked,mission:$('#mission').checked,backend:$('#backend').value,localization:$('#loc').value,cameras:$('#cams').value,camera:$('#camera').checked})}
+function startSim(){post('/api/sim/start',{platform,headless:!$('#gui').checked,mission:$('#mission').checked,backend:$('#backend').value,localization:$('#loc').value,cameras:$('#cams').value,camera:$('#dcam').value})}
 function mode(m){if(m!=='MANUAL'){setVel([0,0,0,0])}post('/api/mode',{mode:m})}
 function goal(c){post('/api/goal',{cmd:c,z:parseFloat($('#alt').value)||2.5})}
 // ---- teleop
@@ -698,7 +802,7 @@ async function poll(){let j;try{j=await (await fetch('/api/status')).json()}catc
  const ms=r.mission;kv($('#mission'),ms?Object.entries(ms).slice(0,8).map(([k,v])=>[k,typeof v==='object'?JSON.stringify(v):v]):[]);
  const d=r.det;kv($('#det'),d?[['backend',d.backend],['processing',f(d.processing_ms)+' ms'],['rate',d.rate_hz+' Hz'],['objects',d.items.length?d.items.map(i=>`${i.label} ${i.conf} @ ${i.bearing_deg}°`).join('<br>'):'none']]:[['—','no detections']]);
  const sim=j.procs.sim,b=j.procs.bench;
- $('#simDot').className='dot '+(sim?(sim.running?'ok':(sim.rc?'bad':'')):'');$('#simTxt').textContent=sim?(sim.running?`${sim.label} running · ${sim.uptime_s}s`:`${sim.label} exited (code ${sim.rc})`):'not running';
+ $('#simDot').className='dot '+(sim?(sim.running?'ok':(sim.rc?'bad':'')):'');$('#simTxt').textContent=sim?(sim.running?(sim.ready_s!=null?`${sim.label} ready (started in ${sim.ready_s}s) · up ${sim.uptime_s}s`:`starting ${sim.label}… ${sim.uptime_s}s (Gazebo, bridge, then the robot stack)`):`${sim.label} exited (code ${sim.rc})`):'not running';
  $('#benchDot').className='dot '+(b?(b.running?'warn':(b.rc?'bad':'ok')):'');$('#benchTxt').textContent=b?(b.running?`${b.label} running · ${b.uptime_s}s`:`${b.label} finished (code ${b.rc})`):'idle';
  if(!$('#ops').classList.contains('hide')){const t=(await (await fetch('/api/log/sim')).json()).text;const p=$('#simLog'),bot=p.scrollTop+p.clientHeight>=p.scrollHeight-20;p.textContent=t;if(bot)p.scrollTop=p.scrollHeight}
  if(!$('#bench').classList.contains('hide')){const t=(await (await fetch('/api/log/bench')).json()).text;const p=$('#benchLog');p.textContent=t;p.scrollTop=p.scrollHeight}}
@@ -734,7 +838,9 @@ function drawMap(st){const c=$('#map');if(!c||c.offsetParent===null)return;const
  g.strokeStyle='#1b222b';g.lineWidth=1;for(let x=Math.ceil(X0);x<=X1;x++){const[a,b]=P(x,Y0),[,d]=P(x,Y1);g.beginPath();g.moveTo(a,b);g.lineTo(a,d);g.stroke()}
  for(let y=Math.ceil(Y0);y<=Y1;y++){const[a,b]=P(X0,y),[e]=P(X1,y);g.beginPath();g.moveTo(a,b);g.lineTo(e,b);g.stroke()}
  g.strokeStyle='#33404d';g.beginPath();let[a,b]=P(0,Y0),[,d]=P(0,Y1);g.moveTo(a,b);g.lineTo(a,d);[a,b]=P(X0,0);let[e]=P(X1,0);g.moveTo(a,b);g.lineTo(e,b);g.stroke();
- for(const o of world.objects||[]){const tgt=o.reward>0;if(plat==='drone'&&!tgt)continue;const[cx,cy]=P(o.x,o.y);
+ if(RMIMG&&RMINFO&&MVIEW!=='truth'){const[a1,b1]=P(RMINFO.x0,RMINFO.y0+RMINFO.h*RMINFO.res),[a2,b2]=P(RMINFO.x0+RMINFO.w*RMINFO.res,RMINFO.y0);
+  g.imageSmoothingEnabled=false;g.drawImage(RMIMG,a1,b1,a2-a1,b2-b1)}
+ for(const o of (MVIEW==='robot'?[]:(world.objects||[]))){const tgt=o.reward>0;if(plat==='drone'&&!tgt)continue;const[cx,cy]=P(o.x,o.y);
   if(!tgt){const[x1,y1]=P(o.x-o.sx/2,o.y+o.sy/2);g.fillStyle=o.kind==='wall'?'#2a323c':'#3a4350';g.fillRect(x1,y1,o.sx*s,o.sy*s);continue}
   const r=Math.max(4,o.sx/2*s);g.fillStyle='#e5484d';g.strokeStyle='#ffb3ad';g.lineWidth=2;
   if(o.kind==='cube'){g.fillRect(cx-r,cy-r,2*r,2*r)}else if(o.kind==='cylinder'){g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.beginPath();g.arc(cx,cy,r*0.55,0,7);g.stroke()}
@@ -745,18 +851,46 @@ function drawMap(st){const c=$('#map');if(!c||c.offsetParent===null)return;const
  wps.forEach(([x,y],i)=>{const[u,v]=P(x,y);g.fillStyle='#4ea1ff';g.beginPath();g.arc(u,v,5,0,7);g.fill();g.fillStyle='#04121f';g.font='bold 9px system-ui';g.fillText(i+1,u-2.5,v+3)});
  const est=(MAPST&&MAPST.targets)||[];const vm=MAPST&&MAPST.vm;
  if(vm&&vm.plan&&vm.found&&st){g.strokeStyle='#d29922';g.setLineDash([2,4]);g.beginPath();let[u0,v0]=P(st.x,st.y);g.moveTo(u0,v0);vm.plan.forEach(id=>{const t=vm.found.find(f=>f.id===id);if(t){const[u,v]=P(t.x,t.y);g.lineTo(u,v)}});g.stroke();g.setLineDash([])}
- for(const t of est){const[u,v]=P(t.x,t.y);const got=vm&&vm.collected&&vm.collected.includes(t.id);g.strokeStyle=got?'#3fb950':'#d29922';g.lineWidth=2;g.beginPath();g.arc(u,v,9,0,7);g.stroke();g.lineWidth=1;g.fillStyle='#d29922';g.font='10px ui-monospace,Consolas';g.fillText(`${t.label}${t.reward!=null?' '+t.reward:''}`,u-12,v+20)}
+ for(const c of ((MAPST&&MAPST.cands)||[])){const[u,v]=P(c.x,c.y);g.strokeStyle='rgba(210,153,34,.55)';g.setLineDash([3,3]);g.beginPath();g.arc(u,v,8,0,7);g.stroke();g.setLineDash([]);
+  g.fillStyle='rgba(210,153,34,.7)';g.font='10px system-ui';g.fillText('?',u-3,v+4)}
+ for(const t of est){const[u,v]=P(t.x,t.y);const got=vm&&vm.collected&&vm.collected.includes(t.id);const col=got?'#3fb950':'#f2c14e';const r=9;
+  g.fillStyle=col;g.strokeStyle='#1b1400';g.lineWidth=1.5;
+  if(t.label==='cube'){g.fillRect(u-r,v-r,2*r,2*r);g.strokeRect(u-r,v-r,2*r,2*r)}else if(t.label==='cylinder'){g.beginPath();g.arc(u,v,r,0,7);g.fill();g.stroke();g.beginPath();g.arc(u,v,r*.5,0,7);g.stroke()}
+  else if(t.label==='sphere'){g.beginPath();g.arc(u,v,r,0,7);g.fill();g.stroke();g.fillStyle='#fff8';g.beginPath();g.arc(u-3,v-3,2.5,0,7);g.fill()}
+  else{g.beginPath();g.moveTo(u,v-r);g.lineTo(u+r,v);g.lineTo(u,v+r);g.lineTo(u-r,v);g.closePath();g.fill();g.stroke()}
+  const tag=(t.reward!=null?t.reward+' pts':'? pts')+(got?' ✓ collected':' ✓');g.font='bold 11px system-ui';const w=g.measureText(tag).width+8;
+  g.fillStyle='#000a';g.fillRect(u+r+3,v-8,w,16);g.fillStyle=col;g.fillText(tag,u+r+7,v+4)}
  if(trail.length>1){g.strokeStyle='#3fb950';g.lineWidth=2;g.beginPath();trail.forEach(([x,y],i)=>{const[u,v]=P(x,y);i?g.lineTo(u,v):g.moveTo(u,v)});g.stroke();g.lineWidth=1}
  if(st){const[u,v]=P(st.x,st.y),yw=st.yaw_deg*Math.PI/180,f=0.5236,R=2.2*s;
   g.fillStyle='rgba(78,161,255,.13)';g.beginPath();g.moveTo(u,v);g.arc(u,v,R,-yw-f,-yw+f);g.closePath();g.fill();
   g.save();g.translate(u,v);g.rotate(-yw);g.fillStyle=st.airborne?'#d29922':'#e6edf3';g.beginPath();g.moveTo(12,0);g.lineTo(-8,7);g.lineTo(-4,0);g.lineTo(-8,-7);g.closePath();g.fill();g.restore();
   g.fillStyle='#8b96a3';g.font='11px ui-monospace,Consolas';g.fillText(`${st.x.toFixed(2)}, ${st.y.toFixed(2)}${plat==='drone'?'  z '+st.z.toFixed(1)+' m':''}`,u+12,v-10)}}
-let MAPST=null;async function mapTick(){try{const j=await (await fetch('/api/status')).json();const st=j.ros.state;MAPST=j.ros;
+let MAPST=null,MVIEW='both',RMIMG=null,RMINFO=null,SEEN=new Set();
+function renderDisc(ds){if(!ds||!ds.length){return}
+ const name={cube:'cube',cylinder:'cylinder',sphere:'sphere',red_target:'red object (shape unknown)'};
+ $('#disc').innerHTML='<tr><th>#</th><th>found at</th><th>what</th><th class="n">value</th><th>where (m)</th><th class="n">seen</th><th>check vs truth</th></tr>'+
+  ds.map((d,i)=>`<tr><td>${i+1}</td><td>${new Date(d.t*1000).toLocaleTimeString()}</td><td>${name[d.label]||d.label}</td><td class="n">${d.reward!=null?d.reward:'?'}</td>`+
+  `<td class="mono">${d.x.toFixed(2)}, ${d.y.toFixed(2)}</td><td class="n">${d.hits}× / ${d.views||1} places</td>`+
+  `<td>${d.real?`<span style="color:var(--ok)">real ${d.true_kind}${d.true_kind===d.label?'':' (class wrong!)'} · ${Math.round(d.err_m*100)} cm off</span>`:'<span style="color:var(--bad)">no real object here (false target)</span>'}</td></tr>`).join('');
+ for(const d of ds){if(!SEEN.has(d.id)){SEEN.add(d.id);toast(`🎯 found ${name[d.label]||d.label}${d.reward!=null?' · '+d.reward+' pts':''}`)}}}
+$$('#mview button').forEach(b=>b.onclick=()=>{MVIEW=b.dataset.v;$$('#mview button').forEach(x=>x.classList.toggle('on',x===b))});
+async function loadRobotMap(){try{const i=await (await fetch('/api/robotmap')).json();if(!i||!i.w){RMINFO=null;$('#rmInfo').textContent='';return}
+ const im=new Image();im.onload=()=>{RMIMG=im;RMINFO=i};im.src='/api/robotmap.png?'+Date.now();
+ $('#rmInfo').textContent=` · robot map: ${i.source==='slam'?'SLAM (slam_toolbox)':'lidar mapper'}, ${i.known}% of the area explored`}catch(e){}}
+setInterval(loadRobotMap,1000);async function mapTick(){try{const j=await (await fetch('/api/status')).json();const st=j.ros.state;MAPST=j.ros;
+ renderDisc(j.ros.discoveries);if(j.ros.discoveries&&!j.ros.discoveries.length){SEEN=new Set()}
  const vm=j.ros.vm;$('#vmInfo').textContent=vm?`${vm.planner} · ${vm.phase} · ${vm.elapsed}/${vm.budget}s · found ${(vm.targets||[]).length}`+(vm.reward_collected!=null?` · reward ${vm.reward_collected}`:''):'';
  if(st){if(lastPos&&Math.hypot(st.x-lastPos[0],st.y-lastPos[1])>2.5)trail=[];if(!lastPos||Math.hypot(st.x-lastPos[0],st.y-lastPos[1])>0.03){trail.push([st.x,st.y]);if(trail.length>3000)trail.shift();lastPos=[st.x,st.y]}}
  drawMap(st)}catch(e){}}
 setInterval(mapTick,200);window.addEventListener('resize',()=>drawMap(null));
-$('#cam').onerror=()=>setTimeout(()=>$('#cam').src='/api/camera.mjpg?'+Date.now(),2000);
+// camera: fetch one frame at a time (recovers by itself after a server restart or a sim restart)
+let camN=0,camT0=performance.now(),camLast=-2,camSame=0;
+async function camLoop(){try{const r=await fetch('/api/camera.jpg?'+Date.now(),{cache:'no-store'});const seq=+r.headers.get('X-Frame-Seq');
+ const b=await r.blob();const u=URL.createObjectURL(b);const im=$('#cam');const old=im.src;im.src=u;if(old.startsWith('blob:'))URL.revokeObjectURL(old);
+ if(seq===camLast&&seq!==-1)camSame++;else{camSame=0;if(seq!==-1)camN++}camLast=seq;
+ const dt=(performance.now()-camT0)/1000;if(dt>2){$('#camHint').textContent=seq===-1?'· no camera (simulation not running)':camSame>15?'· frozen: no new frames':`· live ${(camN/dt).toFixed(1)} fps`;camN=0;camT0=performance.now()}
+ setTimeout(camLoop,seq===-1?1000:70)}catch(e){$('#camHint').textContent='· UI server not reachable, retrying';setTimeout(camLoop,1500)}}
+camLoop();
 </script></body></html>'''
 
 if __name__ == '__main__':

@@ -161,7 +161,51 @@ camera_bench() { # 4 cameras (360 deg) vs the 1-camera value runs above
   python3 "$S/score_value.py"
 }
 
+# ---- drone with a downward camera: same arena, targets, mapper (ground mode) and value planner
+drone_down_sim() {  # $1 = color|yolo ; returns when PX4 is ready to arm
+  export UARC_BACKEND=$1 UARC_YOLO=$HOME/uarc_ws/models/shapes_down_yolo11n.pt UARC_GZ_WORLD=default
+  start_sim drone headless nomission gz_x500_mono_cam_down
+  sleep 10                     # let the previous simulation's nodes disappear first
+  local i d
+  for i in $(seq 1 60); do
+    d=$(timeout 3 ros2 topic echo --once --field detail /uarc/robot_state 2>/dev/null)
+    [[ "$d" == *"preflight OK"* ]] && { sleep 8; return 0; }
+    sleep 2
+  done
+  return 1
+}
+aerial_dataset() {  # auto-labelled aerial images (train seeds), then YOLO training
+  drone_down_sim color || { echo "[FAIL] drone sim did not come up"; stop_sim; return 1; }
+  ros2 run uarc_benchmarks aerial_dataset --ros-args -p tag:="air_${TS}" -p seeds:="[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]"
+  stop_sim
+}
+aerial_train() {
+  ~/uarc_ws/.venv/bin/python "$S/train_yolo.py" --data ~/uarc_ws/datasets/shapes_down --names cube,cylinder,sphere \
+    --split seed --val_seeds 3,8 --model_name shapes_down_yolo11n.pt --epochs 60 --imgsz 640
+}
+DRONE_BUDGET=${DRONE_BUDGET:-75}   # s; exploring takes ~50 s, so not every target fits: the planner matters
+drone_value_run() {   # $1 seed  $2 planner : one drone value mission on a fresh simulation
+  local seed=$1 pl=$2 tag="dv_${2}_s${1}"
+  if ! drone_down_sim yolo; then echo "[trials]   sim did not come up ($tag)"; stop_sim; return; fi
+  python3 -m uarc_simulation.scenario random --seed "$seed" --obstacles 4 --targets 4 > /dev/null
+  cp ~/uarc_ws/log/scenario.json ~/uarc_ws/results/value_mission/${tag}_scenario.json
+  ros2 run uarc_benchmarks localization_error --ros-args -p tag:="$tag" -p max_s:=400.0 -p stop_on_mission:=false \
+    -p state_source:=true > "$LOGD/loc_$tag.log" 2>&1 & E=$!
+  timeout 300 ros2 run uarc_core value_mission --ros-args -p platform:=drone -p planner:=$pl -p budget_s:=${DRONE_BUDGET%.*}.0 \
+    -p tag:="$tag" 2>&1 | tee "$LOGD/vm_$tag.log" | grep 'done:'
+  kill $E 2>/dev/null; sleep 1
+  stop_sim
+}
+drone_value_bench() {  # value vs nearest on the same unseen worlds as the rover bench
+  mkdir -p ~/uarc_ws/results/value_mission
+  for sd in $SEEDS_VALUE; do for pl in value nearest; do echo "[trials] drone value bench seed $sd $pl"; drone_value_run $sd $pl; done; done
+  python3 "$S/score_value.py"
+}
+
 case "$KIND" in
+  aerial-dataset) aerial_dataset ;;
+  aerial-train) aerial_train ;;
+  drone-value-bench) drone_value_bench ;;
   rover-mission) missions rover ;;
   drone-mission) missions drone ;;
   drone-control) drone_control ;;

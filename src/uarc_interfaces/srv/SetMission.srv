@@ -2,6 +2,7 @@
 geometry_msgs/Point[] waypoints
 string target_label
 float32 cruise_altitude   # used only by platforms that can fly
+bool hold_at_end          # flying platforms: hover over the last waypoint instead of landing
 ---
 bool accepted
 string message

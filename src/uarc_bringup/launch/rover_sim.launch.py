@@ -57,6 +57,7 @@ def generate_launch_description():
                                                          "' == '4' else 0.29"]), value_type=float),
         'image_width': ParameterValue(PythonExpression(["320 if '", LaunchConfiguration('cameras'), "' == '4' else 640"]), value_type=int),
         'hfov': ParameterValue(PythonExpression(["1.5708 if '", LaunchConfiguration('cameras'), "' == '4' else 1.047"]), value_type=float)}])
+    lidar_mapper = Node(package='uarc_perception', executable='lidar_mapper', parameters=[use_sim_time])
     map_pose = Node(package='uarc_rover', executable='map_pose', condition=is_slam, parameters=[use_sim_time])
     def perception_node(context):
         # YOLO lives in the UARC venv (~/uarc_ws/.venv); expose its site-packages only to this node
@@ -95,5 +96,5 @@ def generate_launch_description():
         DeclareLaunchArgument('localization', default_value='ground_truth',
                               description='ground_truth | wheel_odom | slam'),
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.join(sim, 'models')),
-        gz, bridge, rover, perception, mission, mode, lidar_tf, slam, map_pose, target_mapper, bridge360,
+        gz, bridge, rover, perception, mission, mode, lidar_tf, slam, map_pose, target_mapper, bridge360, lidar_mapper,
     ])

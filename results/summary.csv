@@ -181,6 +181,9 @@ Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,recall at 6-max m,rati
 "Localization [slam] (slam run, 10 missions)",position error,m,1176,0.08267057823129252,0.09834999999999999,0.1623,0.0,0.1785,localization
 "Localization [slam] (slam run, 10 missions)",heading error,deg,1176,0.4509200680272109,0.248,1.773,0.0,6.096,localization
 "Localization [slam] (slam run, 10 missions)",final error / distance travelled (per mission),%,10,2.098406776009614,2.1985242231239335,2.3990757102079647,1.581169246514008,2.3990757102079647,localization
+"Localization [state] (value missions, ground-truth nav, 20 missions)",position error,m,9641,0.0667309822632507,0.0433,0.2006,0.0002,0.3933,localization
+"Localization [state] (value missions, ground-truth nav, 20 missions)",heading error,deg,9641,2.917795456902811,2.423,6.108,0.0,11.242,localization
+"Localization [state] (value missions, ground-truth nav, 20 missions)",final error / distance travelled (per mission),%,20,0.1356700370635096,0.1338981759971346,0.2578693735260945,0.022692307692307692,0.3522504892367906,localization
 "Localization [wheel] (slam run, 10 missions)",position error,m,1214,0.06181400329489291,0.0124,0.3373,0.0,0.8397,localization
 "Localization [wheel] (slam run, 10 missions)",heading error,deg,1214,1.382521416803954,0.4065,7.808,0.0,10.77,localization
 "Localization [wheel] (slam run, 10 missions)",final error / distance travelled (per mission),%,10,2.7982077167913806,2.0747043615920706,11.251507436687659,1.1316397228637414,11.251507436687659,localization

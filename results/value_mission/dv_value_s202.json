@@ -1,0 +1,166 @@
+{
+ "planner": "value",
+ "events": [
+  {
+   "t": 13.9,
+   "ev": "takeoff",
+   "reached": true
+  },
+  {
+   "t": 23.9,
+   "ev": "survey",
+   "x": 2.5,
+   "y": 0.5,
+   "reached": true
+  },
+  {
+   "t": 33.9,
+   "ev": "survey",
+   "x": 5.5,
+   "y": 0.5,
+   "reached": true
+  },
+  {
+   "t": 44.9,
+   "ev": "survey",
+   "x": 4.0,
+   "y": 3.5,
+   "reached": true
+  },
+  {
+   "t": 54.9,
+   "ev": "visit",
+   "id": 3,
+   "label": "cylinder",
+   "reached": true,
+   "collected": true
+  },
+  {
+   "t": 63.9,
+   "ev": "visit",
+   "id": 4,
+   "label": "sphere",
+   "reached": true,
+   "collected": true
+  }
+ ],
+ "platform": "drone",
+ "found": [
+  {
+   "id": 1,
+   "label": "cylinder",
+   "x": 1.424,
+   "y": 0.507,
+   "hits": 88,
+   "conf": 0.92,
+   "reward": 20,
+   "t_first": 1795980154.6,
+   "views": 3,
+   "value": 20,
+   "p_real": 1.0,
+   "reward_nominal": 20
+  },
+  {
+   "id": 2,
+   "label": "cylinder",
+   "x": 5.736,
+   "y": 1.013,
+   "hits": 52,
+   "conf": 0.91,
+   "reward": 20,
+   "t_first": 1795980170.1,
+   "views": 3,
+   "value": 20,
+   "p_real": 0.867,
+   "reward_nominal": 20
+  },
+  {
+   "id": 3,
+   "label": "cylinder",
+   "x": 2.398,
+   "y": 4.734,
+   "hits": 32,
+   "conf": 0.93,
+   "reward": 20,
+   "t_first": 1795980170.1,
+   "views": 3,
+   "value": 20,
+   "p_real": 0.533,
+   "reward_nominal": 20
+  },
+  {
+   "id": 4,
+   "label": "sphere",
+   "x": 7.294,
+   "y": 4.825,
+   "hits": 39,
+   "conf": 0.89,
+   "reward": 50,
+   "t_first": 1795980170.1,
+   "views": 3,
+   "value": 50,
+   "p_real": 0.65,
+   "reward_nominal": 50
+  }
+ ],
+ "plan": [
+  3,
+  4
+ ],
+ "plan_ms": 0.07,
+ "phase": "done",
+ "elapsed": 63.9,
+ "budget": 75.0,
+ "targets": [
+  {
+   "id": 1,
+   "label": "cylinder",
+   "x": 1.395,
+   "y": 0.512,
+   "hits": 94,
+   "conf": 0.92,
+   "reward": 20,
+   "t_first": 1795980154.6,
+   "views": 3
+  },
+  {
+   "id": 2,
+   "label": "cylinder",
+   "x": 5.724,
+   "y": 0.996,
+   "hits": 58,
+   "conf": 0.91,
+   "reward": 20,
+   "t_first": 1795980170.1,
+   "views": 3
+  },
+  {
+   "id": 3,
+   "label": "cylinder",
+   "x": 2.424,
+   "y": 4.642,
+   "hits": 47,
+   "conf": 0.93,
+   "reward": 20,
+   "t_first": 1795980170.1,
+   "views": 4
+  },
+  {
+   "id": 4,
+   "label": "sphere",
+   "x": 7.274,
+   "y": 4.801,
+   "hits": 45,
+   "conf": 0.89,
+   "reward": 50,
+   "t_first": 1795980170.1,
+   "views": 3
+  }
+ ],
+ "collected": [
+  3,
+  4
+ ],
+ "reward_collected": 70,
+ "time_s": 63.9
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Start MicroXRCEAgent + PX4 SITL (Gazebo Harmonic, x500) in the background, then the UARC drone stack.
-# Usage: run_drone_sim.sh [gui|headless] [mission|nomission] [gz_x500|gz_x500_mono_cam]
+# Usage: run_drone_sim.sh [gui|headless] [mission|nomission] [gz_x500|gz_x500_mono_cam|gz_x500_mono_cam_down]
+#   env UARC_BACKEND=color|yolo  UARC_YOLO=<weights>  (perception backend for the camera variants)
 # PX4 shell commands can be sent while running:  echo "commander status" > ~/uarc_ws/log/px4_shell.fifo
 set -euo pipefail
 bash "$(dirname "$(readlink -f "$0")")/stop_all.sh" > /dev/null 2>&1 || true
@@ -30,11 +31,17 @@ echo "[UARC] PX4 <-> ROS 2 bridge OK"
 # ("Preflight Fail: No connection to the GCS"). Disable the datalink-loss failsafe for SITL.
 # Never copy this to a real vehicle. Alternative: run QGroundControl on Windows (UDP 14550).
 echo "param set NAV_DLL_ACT 0" > "$FIFO"
-if [[ "$VEHICLE" == *mono_cam* ]]; then
+if [[ "$VEHICLE" == *mono_cam_down ]]; then
+  # downward camera: copy the rover arena (walls, obstacles, red target) into PX4's world so both
+  # robots work in the same arena; the scenario engine (GUI, benchmarks) then targets this world
+  export UARC_GZ_WORLD=default
+  python3 -m uarc_simulation.scenario spawn-defaults
+elif [[ "$VEHICLE" == *mono_cam* ]]; then
   # same red target as the rover world, spawned into PX4's default world (1 m cube, visible from the air)
   SDF='<sdf version="1.9"><model name="red_target"><static>true</static><pose>6.5 4.5 0.5 0 0 0</pose><link name="l"><visual name="v"><geometry><box><size>1 1 1</size></box></geometry><material><ambient>0.9 0.05 0.05 1</ambient><diffuse>0.9 0.05 0.05 1</diffuse></material></visual><collision name="c"><geometry><box><size>1 1 1</size></box></geometry></collision></link></model></sdf>'
   gz service -s /world/default/create --reqtype gz.msgs.EntityFactory --reptype gz.msgs.Boolean \
     --timeout 3000 --req "sdf: '$SDF'" > /dev/null && echo "[UARC] red_target spawned at (6.5, 4.5)"
 fi
 ros2 launch uarc_bringup drone_sim.launch.py mission:=$([[ "$MISSION" == "mission" ]] && echo true || echo false) \
-  perception:=$([[ "$VEHICLE" == *mono_cam* ]] && echo true || echo false)
+  perception:=$([[ "$VEHICLE" == *mono_cam* ]] && echo true || echo false) cam_model:="${VEHICLE#gz_}" \
+  backend:="${UARC_BACKEND:-color}" yolo_weights:="${UARC_YOLO:-$HOME/uarc_ws/models/yolo11n.pt}"

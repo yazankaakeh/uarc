@@ -42,10 +42,21 @@ class LocalizationError(Node):
         self.running_t_start, self.done = None, False
         for src, topic in (('gt', '/ground_truth/odom'), ('wheel', '/odom'), ('slam', '/slam/odom')):
             self.create_subscription(Odometry, topic, lambda m, s=src: self.last.__setitem__(s, m), 20)
+        # drone: the adapter's own estimate (PX4 EKF2 local position) as source 'state'
+        self.declare_parameter('state_source', False)
+        if self.get_parameter('state_source').value:
+            from uarc_interfaces.msg import RobotState
+            self.create_subscription(RobotState, '/uarc/robot_state', self._on_state, 20)
         self.create_subscription(String, '/uarc/mission_status', self._on_mission,
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.create_timer(1.0 / self.get_parameter('rate_hz').value, self._tick)
         self.t0 = time.time()
+
+    def _on_state(self, s):
+        o = Odometry()
+        o.pose.pose.position.x, o.pose.pose.position.y = s.position.x, s.position.y
+        o.pose.pose.orientation.z, o.pose.pose.orientation.w = math.sin(s.yaw / 2), math.cos(s.yaw / 2)
+        self.last['state'] = o
 
     def _on_mission(self, m):
         r = json.loads(m.data)
@@ -63,7 +74,7 @@ class LocalizationError(Node):
         if self.prev_gt is not None:
             self.dist += math.hypot(g.position.x - self.prev_gt[0], g.position.y - self.prev_gt[1])
         self.prev_gt = (g.position.x, g.position.y)
-        for src in ('wheel', 'slam'):
+        for src in ('wheel', 'slam', 'state'):
             m = self.last.get(src)
             if m is None:
                 continue
