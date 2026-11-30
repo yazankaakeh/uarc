@@ -24,6 +24,10 @@ EXT = ('.py', '.msg', '.srv', '.cpp', '.hpp', '.h')
 # other files are marked with '# >>> control-layer' ... '# <<< control-layer'
 CONTROL_LAYER = {'mode_manager.py', 'mode_logic.py', 'keyboard_teleop.py', 'joy_teleop.py',
                  'ControlMode.msg', 'SetControlMode.srv'}
+# files that live in a shared package but only ONE platform actually runs: counted as that
+# platform's specific code (honest metric). lidar_mapper needs the rover's 2D lidar.
+# (target_mapper and value_mission run on both since the drone's downward-camera mode.)
+PLATFORM_ONLY = {'lidar_mapper.py': 'rover'}
 
 
 def sloc(path, include_control_layer=True):
@@ -48,7 +52,8 @@ def sloc(path, include_control_layer=True):
     return n
 
 
-def count(pkgs, include_control_layer):
+def count(pkgs, include_control_layer, only=None):
+    """SLOC of pkgs; only=None skips PLATFORM_ONLY files, only='rover' counts just those files."""
     total = 0
     for p in pkgs:
         for root, _, files in os.walk(os.path.join(WS, p)):
@@ -58,6 +63,8 @@ def count(pkgs, include_control_layer):
                 if not f.endswith(EXT) or f == 'setup.py':
                     continue
                 if not include_control_layer and f in CONTROL_LAYER:
+                    continue
+                if (only is None and f in PLATFORM_ONLY) or (only is not None and PLATFORM_ONLY.get(f) != only):
                     continue
                 total += sloc(os.path.join(root, f), include_control_layer)
     return total
@@ -79,7 +86,9 @@ with open(path, 'a', newline='') as f:
     if new:
         w.writerow(header)
     for scope, inc in (('proposal_scope', False), ('with_control_layer', True)):
-        s, r, d = count(SHARED, inc), count(ROVER, inc), count(DRONE, inc)
+        s = count(SHARED, inc)
+        r = count(ROVER, inc) + count(SHARED, inc, only='rover')
+        d = count(DRONE, inc) + count(SHARED, inc, only='drone')
         for plat, spec in (('rover', r), ('drone', d), ('overall', r + d)):
             ratio = s / (s + spec)
             w.writerow([now, scope, plat, s, spec, f'{ratio:.3f}'])

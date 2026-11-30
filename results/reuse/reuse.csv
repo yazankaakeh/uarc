@@ -11,3 +11,9 @@ time,scope,platform,shared_sloc,specific_sloc,reuse_ratio
 2026-11-18T10:47:56,with_control_layer,rover,1090,199,0.846
 2026-11-18T10:47:56,with_control_layer,drone,1090,179,0.859
 2026-11-18T10:47:56,with_control_layer,overall,1090,378,0.743
+2026-11-30T09:40:04,proposal_scope,rover,1068,352,0.752
+2026-11-30T09:40:04,proposal_scope,drone,1068,149,0.878
+2026-11-30T09:40:04,proposal_scope,overall,1068,501,0.681
+2026-11-30T09:40:04,with_control_layer,rover,1510,367,0.804
+2026-11-30T09:40:04,with_control_layer,drone,1510,179,0.894
+2026-11-30T09:40:04,with_control_layer,overall,1510,546,0.734
