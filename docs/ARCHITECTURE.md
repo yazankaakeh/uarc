@@ -124,3 +124,29 @@ moving safely.
 student-authored application code: shared packages versus `uarc_rover` and `uarc_drone`. It
 excludes PX4, px4_msgs, Gazebo, tests, launch/config/model files and the measurement tools,
 as the proposal specifies.
+
+## 9. AI extensions added after the baseline (2026-11-27 to 2026-12-04)
+
+Sections 1–8 describe the baseline of 2026-11-18. The modules below were added later. They sit
+in the shared core unless marked otherwise, and they use the same `/uarc/*` contracts.
+
+| Module | Package | Platform | Role |
+|---|---|---|---|
+| Shape detector | `uarc_perception` | shared | YOLO11n fine-tuned on auto-labelled simulator images: cube, cylinder, sphere. Weights in `models/`: `shapes_yolo11n.pt` (rover camera), `shapes_down_yolo11n.pt` (drone, downward camera), `shapes360_yolo11n.pt` (4-camera rig) |
+| `target_mapper` | `uarc_perception` | shared | Turns detections into world positions. `mode:=lidar` (rover): camera bearing + 2D lidar range. `mode:=ground` (drone): pixel ray intersected with the ground plane using altitude. A target is published after `min_hits` (20) detections from `min_views` (2) places. `merge_m` (0.4 m) merges two confirmed tracks of different classes at one place |
+| `lidar_mapper` | `uarc_perception` | rover | Occupancy map from the 2D lidar, published on `/uarc/map` |
+| `value_mission` | `uarc_core` | shared | Explore, plan, collect within a time budget. Planners: `value` (exact search over visiting orders, up to 7 targets), `nearest` (greedy baseline), `expected` (reward weighted by confidence) |
+| `explore_logic` | `uarc_core` | rover | Pure functions for the adaptive mode (`adaptive:=true`): survey points from the robot's own lidar map, an investigate phase for unconfirmed sightings, re-planning while collecting |
+| Scenario engine | `uarc_simulation` | simulation | `scenario.py` adds, removes or randomises obstacles and reward targets while Gazebo runs; a seed always gives the same world |
+| SLAM pose bridge | `uarc_rover` | rover | `localization:=slam` uses slam_toolbox and publishes the map-frame pose to the adapter; `wheel_odom` and `ground_truth` are the other choices |
+| 360-degree rig | `uarc_simulation` | rover | Rover model with four 90-degree cameras (`cameras:=4`) |
+| Control Center | `scripts/uarc_gui.py` | operator tool | Browser page on port 8080; uses the same ROS interfaces as any operator, so it cannot bypass the mode manager |
+
+Rewards: cube 10, cylinder 20, sphere 50 points.
+
+**Reuse after these additions** (`scripts/compute_reuse.py`): 80.4% of the code the rover runs
+is shared and 89.4% of the drone's, with the supervisory layer; 75.2% and 87.8% in the proposal
+scope. At the end of the baseline the figures were 84.6% and 85.9%. `lidar_mapper` and the
+adaptive exploration logic run on the rover only, so they count as rover code.
+
+See [PAPER.md](PAPER.md) for the measured results and [RUN_GUIDE.md](RUN_GUIDE.md) for operation.

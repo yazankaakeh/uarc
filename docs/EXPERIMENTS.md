@@ -99,3 +99,34 @@ Notes: GPU memory (1.46 GB) is the whole-GPU value reported by the Windows drive
 attributed to processes under WSL. GPU utilisation was about 0 % because Gazebo used llvmpipe
 (see SETUP_LOG #15). Development runs made before the methodology fixes are kept in
 `results_dev/` and are **not** reported.
+
+## Later experiments (2026-11-27 to 2026-12-04)
+
+The sections above cover the proposal's baseline measurements. The experiments below were added
+afterwards. Each script starts fresh simulations per trial and writes to `results/`; all numbers
+are measured against Gazebo ground truth on fixed world seeds.
+
+| Experiment | Command (from `~/uarc_ws`) | Result |
+|---|---|---|
+| Missions | `bash scripts/run_trials.sh rover-mission 26`, `drone-mission 26` | 26 of 26 on each vehicle |
+| Drone E-STOP and override | `bash scripts/run_trials.sh drone-control 20` | E-STOP to landing started 285 ms mean; override 1.07 s; 0 violations |
+| Shape detection (train seeds 1–10, test 101–105) | `bash scripts/run_trials.sh scene-all` | YOLO11n: precision 0.944, recall 0.979, shape accuracy 98.1%; colour baseline 0.930 / 0.966 |
+| Localisation | `bash scripts/run_trials.sh rover-mission-slam`, `rover-mission-wheel` | SLAM 8.3 cm mean error (2.1% of distance); wheel odometry 29 cm (10.2%); 10 of 10 missions each |
+| Rover value bench (seeds 201–210, 150 s) | `bash scripts/run_trials.sh value-bench` | value 85, expected 85, nearest 72 of 112 points |
+| Drone value bench (seeds 201–210, 75 s) | `bash scripts/run_trials.sh aerial-dataset`, `aerial-train`, `drone-value-bench` | value 80, nearest 57 of 112; aerial model mAP50 0.995 |
+| 360-degree rig | `bash scripts/run_cam360.sh` | reward 89 vs 85 with one camera; robot-node CPU 182% vs 80% of one core |
+| Embedded resource profiles | `bash scripts/run_embedded.sh "desktop jetson pi pi_tuned" "201 202 203"` | targets found 4.0 / 4.0 / 1.3 / 2.0 of 4; 0 safety violations in every profile |
+| Software reuse | `python3 scripts/compute_reuse.py` | rover 80.4%, drone 89.4% (with supervisory layer) |
+
+Summaries: `python3 scripts/summarize_results.py` (writes `results/summary.csv`), `score_value.py`,
+`summarize_embedded.py`.
+
+Caveats for these experiments:
+- `value-bench` overwrites the official `vm_*` results; `git checkout -- results/` restores them.
+- The 360-degree rig's detector was trained on labels made with a wrong camera pose (mAP50 0.63).
+  The pose is corrected in the code; the dataset, training and missions have not been repeated.
+- The adaptive exploration mode has only single Control Center runs (seed 1: 3 of 3 targets in
+  145 s; seed 7: 3 of 3 in 130 s). It has no benchmark yet, and the seed 7 run predates `merge_m`.
+- The embedded profiles are Linux cgroup limits on the laptop, not real boards.
+
+[PAPER.md](PAPER.md) and [FINAL_REPORT.pdf](FINAL_REPORT.pdf) discuss these results.

@@ -85,3 +85,25 @@ PYTHONPATH=~/uarc_ws/.venv/lib/python3.12/site-packages:$PYTHONPATH \
 ## Stopping
 Use Ctrl-C in each terminal. If a tab was closed instead, run `~/uarc_ws/scripts/stop_all.sh`
 (the run scripts also call it automatically).
+
+## Control Center, scenarios and value missions (added after 2026-11-18)
+
+The browser Control Center starts everything below without a terminal:
+```bash
+bash ~/uarc_ws/scripts/run_gui.sh        # then open http://localhost:8080
+```
+[RUN_GUIDE.md](RUN_GUIDE.md) describes the page. The same things from the command line:
+
+```bash
+# rover: detector, localisation and camera rig are launch arguments
+ros2 launch uarc_bringup rover_sim.launch.py backend:=yolo localization:=slam cameras:=1
+#   backend:=color|yolo   localization:=ground_truth|slam|wheel_odom   cameras:=1|4
+# drone with the downward camera over the rover arena
+~/uarc_ws/scripts/run_drone_sim.sh gui nomission gz_x500_mono_cam_down
+# value mission (the simulation must be running, mode AUTONOMOUS)
+ros2 run uarc_core value_mission --ros-args -p planner:=value -p budget_s:=150.0 -p platform:=rover -p adaptive:=true
+#   planner:=value|nearest|expected   platform:=rover|drone   adaptive is rover-only
+```
+The world is edited with the scenario engine (`uarc_simulation/scenario.py`: add, remove,
+random with `--seed`) or with the Scenario card of the Control Center. Rewards are cube 10,
+cylinder 20 and sphere 50 points.

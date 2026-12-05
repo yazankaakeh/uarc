@@ -81,3 +81,10 @@ passwd                   # set your Linux password
 No model weights are downloaded automatically. To use YOLO, put a nano checkpoint (for example
 `yolo11n.pt`, about 6 MB) in `~/uarc_ws/models/` and launch with `backend:=yolo`.
 Ultralytics is AGPL-3.0 licensed; cite it and respect the licence in the report.
+
+## Additional package for SLAM localisation
+
+`localization:=slam` uses slam_toolbox. The scripts in `setup/` do not install it:
+```bash
+sudo apt install ros-jazzy-slam-toolbox
+```
