@@ -15,6 +15,15 @@ detector) -> `default_reward`. Result JSON on /uarc/value_mission/status (latche
 results/value_mission/<tag>.csv (with the estimated targets, so a benchmark can score it against
 ground truth).
 
+adaptive:=true (rover; default false, so the recorded benchmarks keep their fixed procedure) makes
+the mission cope with worlds it has never seen (random scenarios):
+  explore      survey points are chosen from the robot's own lidar map (/uarc/map) instead of the
+               fixed list: free, clear of obstacles, not yet covered (explore_logic.next_view)
+  investigate  unconfirmed sightings (/uarc/targets/candidates: something red seen a few times,
+               not enough to count) get a closer look: drive to `check_standoff` m in front, face
+               it and sweep the camera, so it is either confirmed or stays ignored
+  re-plan      targets confirmed while collecting are planned and collected in a further pass
+
 ros2 run uarc_core value_mission --ros-args -p planner:=value -p budget_s:=180.0 -p tag:=run1
 """
 import itertools
@@ -23,8 +32,10 @@ import math
 import os
 import time
 
+import numpy as np
 import rclpy
 from geometry_msgs.msg import Point
+from nav_msgs.msg import OccupancyGrid
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from std_msgs.msg import String
@@ -32,6 +43,8 @@ from std_srvs.srv import Trigger
 
 from uarc_interfaces.msg import ControlMode, RobotState, VelocityCommand
 from uarc_interfaces.srv import SetControlMode, SetMission
+from uarc_core.explore_logic import next_view, pick_candidate, standoff
+from uarc_navigation.geometry import wrap_angle
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 HALF = {'cube': 0.20, 'cylinder': 0.20, 'sphere': 0.25, 'red_target': 0.20}
@@ -107,8 +120,22 @@ class ValueMission(Node):
         dp('drone_plan_speed', 1.0)
         dp('drone_per_goal_s', 6.0)                            # measured: ~8 s for a 2 m leg
         dp('drone_collect_m', 0.6)
-        self.state, self.targets, self.mstat, self.scanning = None, [], None, False
+        # adaptive exploration (see the module docstring); rover only
+        dp('adaptive', False)
+        dp('search_area', [0.6, 7.4, -2.4, 5.4])   # xmin, xmax, ymin, ymax of the area to search
+        dp('view_sep_m', 3.0)                      # a new survey point is at least this far from earlier ones
+        dp('max_views', 5)
+        dp('view_clearance_m', 0.55)
+        dp('check_standoff_m', 1.4)                # look at a sighting from this distance
+        dp('check_dwell_s', 1.5)                   # per camera direction (3 directions per check)
+        dp('check_min_hits', 3)
+        dp('max_checks', 4)
+        dp('collect_reserve', 0.30)                # share of the budget kept for collecting
+        self.state, self.targets, self.mstat, self.yaw_cmd = None, [], None, None
+        self.cands, self.grid = [], None
         self.create_subscription(RobotState, '/uarc/robot_state', lambda m: setattr(self, 'state', m), 10)
+        self.create_subscription(String, '/uarc/targets/candidates', self._on_cands, 10)
+        self.create_subscription(OccupancyGrid, '/uarc/map', self._on_grid, LATCHED)
         self.create_subscription(String, '/uarc/targets', self._on_targets, LATCHED)
         self.create_subscription(String, '/uarc/mission_status', self._on_mstat, LATCHED)
         self.vpub = self.create_publisher(VelocityCommand, '/uarc/teleop/local/velocity', 10)
@@ -134,11 +161,21 @@ class ValueMission(Node):
         except ValueError:
             pass
 
+    def _on_cands(self, m):
+        try:
+            self.cands = json.loads(m.data)
+        except ValueError:
+            pass
+
+    def _on_grid(self, m):
+        self.grid = (np.asarray(m.data, np.int16).reshape(m.info.height, m.info.width),
+                     m.info.resolution, m.info.origin.position.x, m.info.origin.position.y)
+
     def _heartbeat(self):
-        if self.scanning:
+        if self.yaw_cmd is not None:           # turning on the spot (spin / look at), MANUAL mode
             v = VelocityCommand()
             v.header.stamp = self.get_clock().now().to_msg()
-            v.yaw_rate = float(self.get_parameter('spin_rate').value)
+            v.yaw_rate = float(self.yaw_cmd)
             self.vpub.publish(v)
 
     def _call(self, cli, req, timeout=5.0):
@@ -216,11 +253,32 @@ class ValueMission(Node):
         self._mode(ControlMode.MODE_HOLD)
         self._spin(0.5)
         self._mode(ControlMode.MODE_MANUAL)
-        self.scanning = True
+        self.yaw_cmd = self.get_parameter('spin_rate').value
         self._spin(min(2 * math.pi / self.get_parameter('spin_rate').value + 1.0, max(0.0, self.left())))
-        self.scanning = False
+        self.yaw_cmd = None
         self._mode(ControlMode.MODE_HOLD)
         self._spin(0.5)
+
+    def look_at(self, x, y):
+        """Point the camera at (x, y), then a little left and right of it, pausing each time."""
+        rate, dwell = self.get_parameter('spin_rate').value, self.get_parameter('check_dwell_s').value
+        self._mode(ControlMode.MODE_HOLD)
+        self._spin(0.3)
+        self._mode(ControlMode.MODE_MANUAL)
+        for off in (0.0, 0.6, -0.6):
+            t = time.time()
+            while time.time() - t < 8.0 and self.left() > 0 and rclpy.ok():
+                px, py = self.pos()
+                err = wrap_angle(math.atan2(y - py, x - px) + off - self.state.yaw)
+                if abs(err) < 0.08:
+                    break
+                self.yaw_cmd = math.copysign(min(rate, max(0.25, 1.5 * abs(err))), err)
+                rclpy.spin_once(self, timeout_sec=0.05)
+            self.yaw_cmd = 0.0                   # keep the manual link alive while standing still
+            self._spin(min(dwell, max(0.0, self.left())))
+        self.yaw_cmd = None
+        self._mode(ControlMode.MODE_HOLD)
+        self._spin(0.7)                          # let the target mapper publish what it saw
 
     # ------------------------------------------------------------------ mission
     def run(self):
@@ -240,45 +298,88 @@ class ValueMission(Node):
             ok = self.goto(*home, timeout=60.0)
             self.log['events'].append(dict(t=round(self.elapsed(), 1), ev='takeoff', reached=ok))
         self.spin360()
-        flat = list(gp('survey'))
-        for x, y in zip(flat[0::2], flat[1::2]):
-            if self.left() < 0.45 * gp('budget_s'):          # keep time for collecting
+        adaptive = bool(gp('adaptive')) and not self.drone()
+        self.log.update(adaptive=adaptive, views=[[round(home[0], 2), round(home[1], 2)]])
+        if adaptive:
+            self._spin(1.5)                                  # first lidar map of the surroundings
+        if adaptive and self.grid is not None:
+            # survey points from the robot's own map: free, clear of obstacles, not yet covered
+            while self.left() >= 0.45 * gp('budget_s') and len(self.log['views']) <= gp('max_views'):
+                p = next_view(*self.grid, self.pos(), self.log['views'], gp('search_area'),
+                              gp('view_sep_m'), gp('view_clearance_m'))
+                if p is None:
+                    break
+                before = self.pos()
+                ok = self.goto(*p)
+                self.log['events'].append(dict(t=round(self.elapsed(), 1), ev='survey', x=p[0], y=p[1], reached=ok))
+                self.log['views'].append(list(p))            # never choose this place again
+                self.status('explore')
+                if ok or math.dist(before, self.pos()) > 1.0:
+                    self.spin360()
+        else:
+            flat = list(gp('survey'))
+            for x, y in zip(flat[0::2], flat[1::2]):
+                if self.left() < 0.45 * gp('budget_s'):          # keep time for collecting
+                    break
+                ok = self.goto(x, y)
+                self.log['events'].append(dict(t=round(self.elapsed(), 1), ev='survey', x=x, y=y, reached=ok))
+                self.log['views'].append([x, y])
+                self.status('explore')
+                if ok:
+                    self.spin360()
+        # 1b investigate (adaptive): a closer look at sightings that are not confirmed yet ------
+        checked = []
+        while adaptive and self.left() > gp('collect_reserve') * gp('budget_s') and len(checked) < gp('max_checks'):
+            c = pick_candidate(self.cands, self.targets, checked, gp('check_min_hits'))
+            if c is None:
                 break
-            ok = self.goto(x, y)
-            self.log['events'].append(dict(t=round(self.elapsed(), 1), ev='survey', x=x, y=y, reached=ok))
-            self.status('explore')
-            if ok:
-                self.spin360()
-        # 2 plan ----------------------------------------------------------------
-        found = [dict(t, value=t['reward'] if t.get('reward') is not None else gp('default_reward')) for t in self.targets]
-        for t in found:
-            t['p_real'] = round(min(1.0, t.get('hits', 0) / gp('p_hits')) * min(1.0, t.get('views', 1) / gp('p_views')), 3)
-            t['reward_nominal'] = t['value']
-            if gp('planner') == 'expected':
-                t['value'] = t['value'] * t['p_real']
+            self.status('investigate', checking=dict(id=c['id'], x=c['x'], y=c['y']))
+            sx, sy = standoff(self.pos(), (c['x'], c['y']), gp('check_standoff_m'))
+            if math.dist(self.pos(), (sx, sy)) > 0.5:
+                self.goto(sx, sy)
+            self.look_at(c['x'], c['y'])
+            checked.append((c['x'], c['y']))
+            hit = any(math.dist((c['x'], c['y']), (t['x'], t['y'])) <= 0.9 for t in self.targets)
+            self.log['events'].append(dict(t=round(self.elapsed(), 1), ev='check', id=c['id'], x=c['x'], y=c['y'],
+                                           confirmed=hit))
+        # 2 plan + 3 collect (adaptive: again for targets confirmed while collecting) -----------
         planner = plan_nearest if gp('planner') == 'nearest' else plan_value
-        tp = time.time()
-        order = planner(self.pos(), found, max(0.0, self.left()), gp('plan_speed'), gp('per_goal_s'))
-        plan_ms = (time.time() - tp) * 1000
-        self.log.update(found=found, plan=[found[i]['id'] for i in order], plan_ms=round(plan_ms, 2))
-        self.status('collect')
-        # 3 collect -------------------------------------------------------------
-        collected = []
-        for i in order:
-            t = found[i]
-            if self.left() <= 0:
+        known, collected, tried = {}, [], set()
+        self.log.update(found=[], plan=[])
+        while True:
+            found = [dict(t, value=t['reward'] if t.get('reward') is not None else gp('default_reward'))
+                     for t in self.targets if t['id'] not in tried]
+            for t in found:
+                t['p_real'] = round(min(1.0, t.get('hits', 0) / gp('p_hits')) * min(1.0, t.get('views', 1) / gp('p_views')), 3)
+                t['reward_nominal'] = t['value']
+                if gp('planner') == 'expected':
+                    t['value'] = t['value'] * t['p_real']
+                known[t['id']] = t
+            tp = time.time()
+            order = planner(self.pos(), found, max(0.0, self.left()), gp('plan_speed'), gp('per_goal_s'))
+            if 'plan_ms' not in self.log:
+                self.log['plan_ms'] = round((time.time() - tp) * 1000, 2)
+            self.log.update(found=list(known.values()), plan=self.log['plan'] + [found[i]['id'] for i in order])
+            self.status('collect', collected=collected)
+            for i in order:
+                t = found[i]
+                if self.left() <= 0:
+                    break
+                tried.add(t['id'])
+                px, py = self.pos()
+                d = math.dist((px, py), (t['x'], t['y']))
+                back = 0.0 if self.drone() else HALF.get(t['label'], 0.2) + gp('approach_m')
+                ax, ay = (t['x'] - (t['x'] - px) / d * back, t['y'] - (t['y'] - py) / d * back) if d > back else (px, py)
+                ok = self.goto(ax, ay)
+                near = math.dist(self.pos(), (t['x'], t['y'])) <= gp('collect_m')
+                if near:
+                    collected.append(t['id'])
+                self.log['events'].append(dict(t=round(self.elapsed(), 1), ev='visit', id=t['id'], label=t['label'],
+                                               reached=ok, collected=near))
+                self.status('collect', collected=collected)
+            if not adaptive or not order or self.left() <= 0 or all(t['id'] in tried for t in self.targets):
                 break
-            px, py = self.pos()
-            d = math.dist((px, py), (t['x'], t['y']))
-            back = 0.0 if self.drone() else HALF.get(t['label'], 0.2) + gp('approach_m')
-            ax, ay = (t['x'] - (t['x'] - px) / d * back, t['y'] - (t['y'] - py) / d * back) if d > back else (px, py)
-            ok = self.goto(ax, ay)
-            near = math.dist(self.pos(), (t['x'], t['y'])) <= gp('collect_m')
-            if near:
-                collected.append(t['id'])
-            self.log['events'].append(dict(t=round(self.elapsed(), 1), ev='visit', id=t['id'], label=t['label'],
-                                           reached=ok, collected=near))
-            self.status('collect')
+        found = list(known.values())
         self._mode(ControlMode.MODE_HOLD)
         reward = sum(t['reward_nominal'] for t in found if t['id'] in collected)
         res = self.status('done', collected=collected, reward_collected=reward, time_s=round(self.elapsed(), 1))
@@ -301,7 +402,7 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        n.scanning = False
+        n.yaw_cmd = None
         try:
             n._mode(ControlMode.MODE_HOLD)
         except Exception:

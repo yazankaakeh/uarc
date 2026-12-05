@@ -86,6 +86,7 @@ class GuiNode(Node):
         self.create_subscription(OccupancyGrid, '/map', lambda m: self.grids.__setitem__('slam', (m, time.time())),
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
         self.map_reset = self.create_publisher(String, '/uarc/map/reset', 10)
+        self.tgt_reset = self.create_publisher(String, '/uarc/targets/reset', 10)
         self.create_subscription(String, '/uarc/targets', self._on_targets, LATCHED)
         self.create_subscription(String, '/uarc/value_mission/status', lambda m: setattr(self, 'vm', json.loads(m.data)), LATCHED)
         self.create_timer(0.1, self._heartbeat)
@@ -140,7 +141,10 @@ class GuiNode(Node):
         """Robot map as RGBA PNG (unknown transparent, free dark, occupied light) + its geometry."""
         g = self.grids.get(src) or (self.grids.get('slam') if src == 'auto' else None) or self.grids.get('uarc')
         if src == 'auto':
-            g = self.grids.get('slam') or self.grids.get('uarc')
+            # the lidar mapper's map first: it is drawn with whatever localization is running and
+            # it can be cleared when the world changes (slam_toolbox's own map cannot: resetting it
+            # restarts the map frame at the robot, so removed objects would stay on screen)
+            g = self.grids.get('uarc') or self.grids.get('slam')
         if not g:
             return None, None
         m = g[0]
@@ -266,6 +270,16 @@ class GuiNode(Node):
     def abort(self):
         r = self._wait(self.abort_cli, Trigger.Request())
         return (r.success, r.message) if r else (False, 'mission manager not running')
+
+    def world_changed(self):
+        """A new world: forget what the robot knew about the old one (map, targets, last mission)."""
+        self.map_reset.publish(String(data='reset'))
+        self.tgt_reset.publish(String(data='reset'))
+        self.vm, self.cands, self.discoveries = None, [], {}
+
+    def forget(self):
+        """The simulation was (re)started or stopped: drop everything shown from the previous one."""
+        self.targets, self.vm, self.cands, self.discoveries, self.grids = [], None, [], {}, {}
 
     def snapshot(self):
         now = time.time()
@@ -509,10 +523,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if p == '/api/sim/start':
                 plat = 'drone' if body.get('platform') == 'drone' else 'rover'
+                PROCS.stop('task')
+                NODE.forget()
                 self._ok(*PROCS.start('sim', f'{plat} simulation', sim_argv(body)))
             elif p == '/api/sim/stop':
                 NODE.stop_teleop()
-                self._ok(*PROCS.stop_sim())
+                PROCS.stop('task')
+                r = PROCS.stop_sim()
+                NODE.forget()
+                self._ok(*r)
             elif p == '/api/mode':
                 name = str(body.get('mode', '')).upper()
                 if name == 'ESTOP':
@@ -550,8 +569,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self._ok(False, 'drone value missions need the downward camera (Camera: downward)')
                 pl = body.get('planner') if body.get('planner') in ('nearest', 'expected') else 'value'
                 b = float(body.get('budget', 180))
+                # adaptive: survey points from the robot's own map + a closer look at unconfirmed
+                # sightings (rover); off = the fixed procedure used by the recorded benchmarks
+                ad = 'true' if body.get('adaptive', True) and plat != 'drone' else 'false'
+                NODE.vm = None
                 self._ok(*PROCS.start('task', f'{plat} value mission ({pl})', ['ros2', 'run', 'uarc_core', 'value_mission',
                     '--ros-args', '-p', f'planner:={pl}', '-p', f'budget_s:={b}', '-p', f'platform:={plat}',
+                    '-p', f'adaptive:={ad}',
                     '-p', f'tag:=gui_{plat}_{pl}_{int(time.time())}']))
             elif p == '/api/value/stop':
                 PROCS.stop('task')
@@ -568,12 +592,19 @@ class Handler(BaseHTTPRequestHandler):
             elif p == '/api/scenario/random':
                 st = NODE.snapshot()['state']
                 avoid = [(st['x'], st['y'])] if st else []      # never spawn on top of the robot
-                objs = scen.random_scenario(int(body.get('seed', 0)), int(body.get('obstacles', 5)),
-                                            int(body.get('targets', 3)), avoid=avoid)
-                NODE.map_reset.publish(String(data='reset'))     # new world -> the robot's map starts over
-                self._ok(True, f"random world (seed {body.get('seed', 0)}): {len(objs)} objects")
+                task = PROCS.p.get('task')
+                if task and task[0].poll() is None:
+                    return self._ok(False, 'a value mission is running: press Stop next to it, then build the new world')
+                seed, no, nt = int(body.get('seed', 0)), int(body.get('obstacles', 5)), int(body.get('targets', 3))
+                objs = scen.random_scenario(seed, no, nt, avoid=avoid)
+                NODE.world_changed()                             # new world -> the robot's knowledge starts over
+                po = sum(o['kind'] == 'obstacle' for o in objs)
+                pt = len(objs) - po
+                self._ok(True, f'new world (seed {seed}): {po} obstacles, {pt} targets'
+                         + ('' if (po, pt) == (no, nt) else f' (asked for {no} and {nt}: no free room for the rest)'))
             elif p == '/api/scenario/clear':
                 scen.clear()
+                NODE.world_changed()
                 self._ok(True, 'cleared (walls kept)')
             elif p == '/api/robotmap/reset':
                 NODE.map_reset.publish(String(data='reset'))
@@ -660,17 +691,27 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .kpi{background:#0d1117;border:1px solid var(--line);border-radius:10px;padding:12px}.kpi .v{font-size:22px;font-weight:700}.kpi .l{color:var(--mut);font-size:12px}
 .wp{display:flex;gap:6px;align-items:center;margin:4px 0}.wp input{width:80px}
 .hide{display:none!important}
+button.b:disabled{opacity:.6;cursor:wait}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-2px;border-radius:2px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.steps span{padding:4px 11px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-size:12px}
+.steps span.on{background:#1f3d63;color:var(--txt);border-color:var(--acc);font-weight:600}.steps span.ok{color:var(--ok);border-color:#1d4428}
+#guide{grid-column:span 12;background:#132235;border:1px solid #1f3d63;border-radius:var(--r);padding:10px 14px;display:flex;gap:12px;align-items:baseline}
+#guide>b{color:var(--acc);white-space:nowrap}
+#tip{position:fixed;background:#0d1117;border:1px solid var(--acc);border-radius:8px;padding:7px 10px;font-size:12px;max-width:290px;pointer-events:none;display:none;z-index:9;line-height:1.45}
 </style></head><body>
 <header><h1>UARC Control Center</h1><span class="tag">simulation</span>
 <span id="modePill" class="pill">no stack</span><span id="platPill" class="pill">—</span>
 <nav><button class="on" data-tab="ops">Operate</button><button data-tab="bench">Measure</button><button data-tab="res">Results</button></nav></header>
 
 <main id="ops">
+ <div id="guide"><b>Next step</b><span id="guideTxt">…</span></div>
  <section class="card c4"><h2>Simulation</h2>
   <div class="row"><span class="seg" id="plat"><button class="on" data-v="rover">Rover</button><button data-v="drone">Drone (PX4)</button></span></div>
   <div class="row"><label title="not needed: camera and maps are in this page; headless starts faster"><input type="checkbox" id="gui"> Gazebo window (slower)</label>
    <label><input type="checkbox" id="mission"> auto-start demo mission</label></div>
-  <div class="row"><label>Detector</label><select id="backend"><option value="color">colour (fast)</option><option value="yolo">YOLO11n (trained: cube / cylinder / sphere)</option></select></div>
+  <div class="row"><label>Detector</label><select id="backend"><option value="color">colour (fast, cannot tell shapes: no values)</option><option value="yolo">YOLO11n (trained: cube / cylinder / sphere)</option></select></div>
   <div class="row rover-only"><label>Localization</label><select id="loc"><option value="ground_truth">ground truth (Gazebo)</option><option value="slam">SLAM (lidar, slam_toolbox)</option><option value="wheel_odom">wheel odometry</option></select></div>
   <div class="row rover-only"><label>Cameras</label><select id="cams"><option value="1">1 front (640x480, 60 deg)</option><option value="4">4 = 360 deg (320x240 each, 90 deg)</option></select></div>
   <div class="row drone-only hide"><label>Camera</label><select id="dcam"><option value="down">downward + rover arena (targets, value mission)</option><option value="front">front + red target</option><option value="none">none</option></select></div>
@@ -701,12 +742,17 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="hint" style="margin-top:6px">Live robot camera. Green boxes are the perception detections.</div></section>
  <section class="card c6"><h2>Map (top view) <button class="b" style="float:right;padding:3px 9px;font-size:12px" onclick="trail=[]">clear trail</button><span class="seg" id="mview" style="float:right;margin-right:8px"><button data-v="truth">Truth</button><button data-v="robot">Robot's map</button><button class="on" data-v="both">Both</button></span><button class="b" style="float:right;padding:3px 9px;font-size:12px;margin-right:8px" onclick="post('/api/robotmap/reset')">reset map</button></h2>
   <canvas id="map" style="width:100%;aspect-ratio:4/3;background:#0d1117;border:1px solid var(--line);border-radius:8px;display:block"></canvas>
-  <div class="hint" style="margin-top:6px">Robot (arrow) with camera field of view, path driven, obstacles, targets and waypoints. Grid = 1 m. <b>Robot's map</b> = what the lidar has revealed (green free, white walls, dark = never seen); orange rings = targets the robot located. <span id="rmInfo" class="mono"></span></div></section>
+  <div class="legend"><span><i style="background:#e5484d"></i>real target (number = its value)</span><span><i style="background:#f2c14e"></i>target confirmed by the robot</span><span><i style="background:#3fb950"></i>collected</span>
+   <span><i style="border:1.5px dashed #d29922;border-radius:50%"></i>possible sighting: not confirmed, the robot ignores it</span><span><i style="background:#3a4350"></i>obstacle</span>
+   <span><i style="border:1.5px solid #4ea1ff;border-radius:50%"></i>place the robot looked around from</span><span><i style="background:#3fb950;height:3px;vertical-align:3px"></i>path driven</span></div>
+  <div class="hint" style="margin-top:6px">Hover over anything on the map for an explanation. Grid = 1 m. <b>Truth</b> = the real world (the robot does not know it). <b>Robot's map</b> = only what its lidar has seen (green free, white walls / obstacles, dark = never seen). <span id="rmInfo" class="mono"></span></div></section>
  <section class="card c12"><h2>Scenario <span class="hint">pick a tool, then click on the map</span></h2>
   <div class="row"><span class="seg" id="tool"><button class="on" data-v="">none</button><button data-v="obstacle">Obstacle</button><button data-v="cube">Cube · 10</button><button data-v="cylinder">Cylinder · 20</button><button data-v="sphere">Sphere · 50</button><button data-v="erase">Erase</button></span>
    <label>seed</label><input id="seed" value="1" style="width:56px"><label>obstacles</label><input id="nobs" value="5" style="width:44px"><label>targets</label><input id="ntgt" value="3" style="width:44px">
-   <button class="b" onclick="toast('building random world…');post('/api/scenario/random',{seed:+$('#seed').value,obstacles:+$('#nobs').value,targets:+$('#ntgt').value}).then(loadWorld)">Random world</button><button class="b d" onclick="post('/api/scenario/clear').then(loadWorld)">Clear all</button><span class="hint" id="scenInfo"></span></div>
-  <div class="row"><b style="font-size:13px">Value mission</b><label>planner</label><select id="planner"><option value="value">value-aware</option><option value="expected">expected value (reward x confidence)</option><option value="nearest">nearest-first (baseline)</option></select><label>time budget (s)</label><input id="budget" value="180" style="width:60px"><button class="b p" onclick="post('/api/value',{planner:$('#planner').value,budget:+$('#budget').value})">Start</button><button class="b d" onclick="post('/api/value/stop')">Stop</button><span class="hint mono" id="vmInfo"></span></div></section>
+   <button class="b" id="rwBtn" onclick="buildWorld()">Random world</button><button class="b d" onclick="post('/api/scenario/clear').then(newWorld)">Clear all</button><span class="hint" id="scenInfo"></span></div>
+  <div class="hint" id="rwHint" style="color:var(--warn)"></div>
+  <div class="row"><b style="font-size:13px">Value mission</b><label>planner</label><select id="planner"><option value="value">value-aware</option><option value="expected">expected value (reward x confidence)</option><option value="nearest">nearest-first (baseline)</option></select><label>time budget (s)</label><input id="budget" value="180" style="width:60px"><label title="The robot chooses where to look from its own map and takes a closer look at unconfirmed sightings. Turn off for the fixed procedure used in the recorded benchmarks."><input type="checkbox" id="adaptive" checked> adaptive (for random worlds)</label><button class="b p" onclick="startValue()">Start</button><button class="b d" onclick="post('/api/value/stop')">Stop</button></div>
+  <div class="steps" id="vmSteps"></div><div class="hint" id="vmInfo"></div><div class="hint" id="vmWarn" style="color:var(--warn)"></div></section>
  <section class="card c12"><h2>Discoveries <span class="hint">targets the robot found and located (gold on the map). Error = distance to the real object.</span></h2>
   <table id="disc"><tr><td class="hint">nothing found yet: start a value mission or drive the rover around</td></tr></table></section>
  <section class="card c5"><h2>Robot state</h2><div class="kv mono" id="state"><div>—</div><div>no /uarc/robot_state</div></div></section>
@@ -756,7 +802,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
  <section class="card c12"><h2>Headline results <span class="hint" id="resTime"></span></h2><div class="kpis" id="kpis"></div></section>
  <section class="card c12" id="resGroups"></section>
 </main>
-<div id="toast"></div>
+<div id="toast"></div><div id="tip"></div>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -766,7 +812,7 @@ async function post(url,body){try{const r=await fetch(url,{method:'POST',headers
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));['ops','bench','res'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.tab));if(b.dataset.tab==='res')loadResults()});
 $$('#plat button').forEach(b=>b.onclick=()=>{platform=b.dataset.v;$$('#plat button').forEach(x=>x.classList.toggle('on',x===b));showPlat(platform)});
 function showPlat(p){$$('.drone-only').forEach(e=>e.classList.toggle('hide',p!=='drone'));$$('.rover-only').forEach(e=>e.classList.toggle('hide',p!=='rover'))}
-function startSim(){post('/api/sim/start',{platform,headless:!$('#gui').checked,mission:$('#mission').checked,backend:$('#backend').value,localization:$('#loc').value,cameras:$('#cams').value,camera:$('#dcam').value})}
+function startSim(){trail=[];lastPos=null;SEEN=new Set();post('/api/sim/start',{platform,headless:!$('#gui').checked,mission:$('#mission').checked,backend:$('#backend').value,localization:$('#loc').value,cameras:$('#cams').value,camera:$('#dcam').value})}
 function mode(m){if(m!=='MANUAL'){setVel([0,0,0,0])}post('/api/mode',{mode:m})}
 function goal(c){post('/api/goal',{cmd:c,z:parseFloat($('#alt').value)||2.5})}
 // ---- teleop
@@ -793,7 +839,7 @@ function startBench(){post('/api/bench/start',{kind:$('#bkind').value,trials:par
 const f=(v,d=2)=>v==null?'—':(typeof v==='number'?v.toFixed(d):v);
 function kv(el,pairs){el.innerHTML=pairs.map(([k,v])=>`<div>${k}</div><div>${v}</div>`).join('')}
 async function poll(){let j;try{j=await (await fetch('/api/status')).json()}catch(e){$('#modePill').textContent='UI offline';return}
- const r=j.ros,m=r.mode,s=r.state;
+ const r=j.ros,m=r.mode,s=r.state;guide(j);
  $('#modePill').textContent=m?m.mode:'no stack';$('#modePill').className='pill '+(m?m.mode:'');
  $('#platPill').textContent=s?s.platform:'—';
  if(m){$('#mActive').textContent=m.active+(m.mode==='MANUAL'?(m.link_ok?'  (link ok)':'  (link lost)'):'');$('#mSrc').textContent=m.source;$('#mReason').textContent=m.reason||'—'}
@@ -806,6 +852,28 @@ async function poll(){let j;try{j=await (await fetch('/api/status')).json()}catc
  $('#benchDot').className='dot '+(b?(b.running?'warn':(b.rc?'bad':'ok')):'');$('#benchTxt').textContent=b?(b.running?`${b.label} running · ${b.uptime_s}s`:`${b.label} finished (code ${b.rc})`):'idle';
  if(!$('#ops').classList.contains('hide')){const t=(await (await fetch('/api/log/sim')).json()).text;const p=$('#simLog'),bot=p.scrollTop+p.clientHeight>=p.scrollHeight-20;p.textContent=t;if(bot)p.scrollTop=p.scrollHeight}
  if(!$('#bench').classList.contains('hide')){const t=(await (await fetch('/api/log/bench')).json()).text;const p=$('#benchLog');p.textContent=t;p.scrollTop=p.scrollHeight}}
+function guide(j){const s=j.ros.state,sim=j.procs.sim,task=j.procs.task,vm=j.ros.vm,m=j.ros.mode;let t;
+ if(!s)t=sim&&sim.running?'The simulation is starting… wait until the robot answers (about a minute).':'Press <b>Start</b> in Simulation. For value missions choose Detector = YOLO: it knows cube / cylinder / sphere, so targets get their real values.';
+ else if(m&&m.mode==='ESTOP')t='E-STOP is active. Press <b>HOLD</b> to release it.';
+ else if(task&&task.running)t='Value mission running: follow the steps under Scenario. <b>Stop</b> there or <b>E-STOP</b> interrupts it.';
+ else if(!(world.objects||[]).some(o=>o.reward>0))t='This world has no targets. Press <b>Random world</b>, or pick a shape under Scenario and click on the map.';
+ else if(vm&&vm.phase==='done')t='Mission finished: the summary is under Scenario, details in Discoveries. For a new test change the seed, press <b>Random world</b>, then <b>Start</b> the value mission again.';
+ else t='Ready. Optional: <b>Random world</b> builds a new arena. Then press <b>Start</b> next to Value mission and watch the map.';
+ $('#guideTxt').innerHTML=t}
+function startValue(){if(!MAPST||!MAPST.state){toast('start a simulation first and wait until the robot answers',true);return}
+ post('/api/value',{planner:$('#planner').value,budget:+$('#budget').value,adaptive:$('#adaptive').checked})}
+function renderVm(j){const vm=j.ros.vm,task=j.procs.task,run=task&&task.running,cands=(j.ros.cands||[]).filter(c=>c.hits>=3&&!(j.ros.targets||[]).some(t=>Math.hypot(t.x-c.x,t.y-c.y)<0.6)).length,det=j.ros.det;
+ $('#vmWarn').textContent=det&&det.backend==='color'?'Colour detector: it sees "something red" but not the shape, so targets show "value ?" and each counts as 10 pts. Start the simulation with Detector = YOLO to get 10 / 20 / 50.':'';
+ if(!vm){$('#vmSteps').innerHTML='';$('#vmInfo').textContent=run?'starting…':'';return}
+ const ph=['explore','investigate','collect','done'],names={explore:'1 Explore',investigate:'2 Check sightings',collect:vm.adaptive?'3 Collect':'2 Collect',done:'Done'},k=ph.indexOf(vm.phase);
+ $('#vmSteps').innerHTML=ph.filter(p=>p!=='investigate'||vm.adaptive).map(p=>`<span class="${p===vm.phase?'on':(ph.indexOf(p)<k?'ok':'')}">${names[p]}</span>`).join('');
+ const nf=(vm.targets||[]).length,got=(vm.collected||[]).length,tot=(world.objects||[]).filter(o=>o.reward>0),sum=tot.reduce((a,o)=>a+o.reward,0),pl=n=>n===1?'':'s';
+ let why={explore:`Driving to survey points and turning around to look. ${nf} target${pl(nf)} confirmed so far, ${cands} possible sighting${pl(cands)}.`,
+  investigate:`Taking a closer look at a possible sighting, to confirm it or drop it. ${nf} confirmed, ${cands} still unsure.`,
+  collect:`Driving to the confirmed targets: ${got} of ${(vm.plan||[]).length} planned collected. Unconfirmed sightings are not visited.`,
+  done:`Finished in ${vm.time_s}s: collected ${got} of ${nf} confirmed target${pl(nf)}`+(vm.reward_collected!=null?` = ${vm.reward_collected} pts`:'')+(tot.length?`. This world has ${tot.length} real target${pl(tot.length)} worth ${sum} pts`+(nf<tot.length?`; ${tot.length-nf} never confirmed (seen too few times, or not at all).`:'.'):'.')}[vm.phase]||vm.phase;
+ if(!run&&vm.phase!=='done')why='Stopped before finishing.';
+ $('#vmInfo').textContent=`${vm.planner} planner · ${Math.round(vm.elapsed)} of ${vm.budget} s used · `+why}
 setInterval(poll,500);poll();
 // ---- results
 const CATS=[['Code reusability',g=>g.startsWith('Software reuse')],['Latency',g=>g.startsWith('ROS 2 latency')||g.startsWith('Command response')],
@@ -826,7 +894,14 @@ async function loadResults(){const j=await (await fetch('/api/results')).json(),
    rs.map(r=>`<tr><td>${r.group}</td><td>${r.metric}</td><td>${r.unit}</td><td class="n">${r.n}</td><td class="n">${num(r.mean)}</td><td class="n">${num(r.p95)}</td><td class="n">${num(r.max)}</td></tr>`).join('')+'</table>'}).join('')}
 // ---- map
 let world={objects:[]},trail=[],lastPos=null,MAPT=null,tool='';
-function loadWorld(){return fetch('/api/world').then(r=>r.json()).then(w=>{world=w;const t=w.objects.filter(o=>o.reward>0);$('#scenInfo').textContent=`${w.objects.filter(o=>o.kind==='obstacle').length} obstacles · ${t.length} targets · total reward ${t.reduce((a,o)=>a+o.reward,0)}`+(w.seed!=null?` · seed ${w.seed}`:'')})}
+function newWorld(){trail=[];lastPos=null;SEEN=new Set();return loadWorld()}
+let REQ=null,DIRTY=false;const rwIn=()=>({seed:+$('#seed').value,o:+$('#nobs').value,t:+$('#ntgt').value});
+async function buildWorld(){const b=$('#rwBtn');if(b.disabled)return;b.disabled=true;b.textContent='Building…';const t0=Date.now(),iv=setInterval(()=>{b.textContent=`Building… ${Math.round((Date.now()-t0)/1000)} s`},500);
+ try{const j=await post('/api/scenario/random',{seed:rwIn().seed,obstacles:rwIn().o,targets:rwIn().t});if(j&&j.ok){REQ=rwIn();DIRTY=false}await newWorld()}finally{clearInterval(iv);b.disabled=false;b.textContent='Random world';pend()}}
+function pend(){const t=(world.objects||[]),cur=REQ||{seed:world.seed,o:t.filter(o=>o.kind==='obstacle').length,t:t.filter(o=>o.reward>0).length},i=rwIn(),d=DIRTY&&(i.seed!==cur.seed||i.o!==cur.o||i.t!==cur.t),b=$('#rwBtn');
+ if(b.disabled)return;b.classList.toggle('p',d);$('#rwHint').textContent=d?'These numbers are not applied yet: press Random world to build this world (Start only runs the mission in the world shown on the map).':''}
+['#seed','#nobs','#ntgt'].forEach(q=>$(q).addEventListener('input',()=>{DIRTY=true;pend()}));
+function loadWorld(){return fetch('/api/world').then(r=>r.json()).then(w=>{world=w;const t=w.objects.filter(o=>o.reward>0);$('#scenInfo').textContent=`${w.objects.filter(o=>o.kind==='obstacle').length} obstacles · ${t.length} targets · total reward ${t.reduce((a,o)=>a+o.reward,0)}`+(w.seed!=null?` · seed ${w.seed}`:'');pend()})}
 loadWorld();setInterval(loadWorld,3000);
 $$('#tool button').forEach(b=>b.onclick=()=>{tool=b.dataset.v;$$('#tool button').forEach(x=>x.classList.toggle('on',x===b));$('#map').style.cursor=tool?'crosshair':''});
 $('#map').addEventListener('click',e=>{if(!tool||!MAPT)return;const r=$('#map').getBoundingClientRect();const[x,y]=MAPT(e.clientX-r.left,e.clientY-r.top);
@@ -851,21 +926,31 @@ function drawMap(st){const c=$('#map');if(!c||c.offsetParent===null)return;const
  wps.forEach(([x,y],i)=>{const[u,v]=P(x,y);g.fillStyle='#4ea1ff';g.beginPath();g.arc(u,v,5,0,7);g.fill();g.fillStyle='#04121f';g.font='bold 9px system-ui';g.fillText(i+1,u-2.5,v+3)});
  const est=(MAPST&&MAPST.targets)||[];const vm=MAPST&&MAPST.vm;
  if(vm&&vm.plan&&vm.found&&st){g.strokeStyle='#d29922';g.setLineDash([2,4]);g.beginPath();let[u0,v0]=P(st.x,st.y);g.moveTo(u0,v0);vm.plan.forEach(id=>{const t=vm.found.find(f=>f.id===id);if(t){const[u,v]=P(t.x,t.y);g.lineTo(u,v)}});g.stroke();g.setLineDash([])}
- for(const c of ((MAPST&&MAPST.cands)||[])){const[u,v]=P(c.x,c.y);g.strokeStyle='rgba(210,153,34,.55)';g.setLineDash([3,3]);g.beginPath();g.arc(u,v,8,0,7);g.stroke();g.setLineDash([]);
-  g.fillStyle='rgba(210,153,34,.7)';g.font='10px system-ui';g.fillText('?',u-3,v+4)}
+ HOT=[];const chk=vm&&vm.phase==='investigate'&&vm.checking;
+ for(const o of (MVIEW==='robot'?[]:(world.objects||[]))){if(o.kind==='wall'||(plat==='drone'&&!(o.reward>0)))continue;const[u,v]=P(o.x,o.y);
+  HOT.push([u,v,Math.max(10,o.sx/2*s),o.reward>0?`<b>Real ${o.kind}, worth ${o.reward} pts</b> (ground truth)<br>The robot does not know it is here until its camera has confirmed it.`:'<b>Obstacle</b> (ground truth)'])}
+ for(const p of ((vm&&vm.views)||[])){const[u,v]=P(p[0],p[1]);g.strokeStyle='#4ea1ff';g.lineWidth=1.5;g.beginPath();g.arc(u,v,5,0,7);g.stroke();g.lineWidth=1;
+  HOT.push([u,v,9,'<b>Survey point</b><br>The robot stopped here and turned around to look for targets.'])}
+ for(const c of ((MAPST&&MAPST.cands)||[])){if(c.hits<3||est.some(t=>Math.hypot(t.x-c.x,t.y-c.y)<0.6))continue;const[u,v]=P(c.x,c.y),hot=chk&&chk.id===c.id;g.strokeStyle=hot?'#f2c14e':'rgba(210,153,34,.5)';g.lineWidth=hot?2:1;g.setLineDash([3,3]);g.beginPath();g.arc(u,v,hot?11:6,0,7);g.stroke();g.setLineDash([]);g.lineWidth=1;
+  HOT.push([u,v,10,`<b>Possible sighting, not a target</b><br>The camera saw something red here ${c.hits}× from ${c.views} place${c.views>1?'s':''}. It only counts after ${NEED_HITS}× from ${NEED_VIEWS} places, so the robot does not drive to it.<br>`+(hot?'The robot is taking a closer look right now.':'Far or half-hidden objects are often placed wrongly: the lidar measures a wall or an obstacle instead of the object.')])}
  for(const t of est){const[u,v]=P(t.x,t.y);const got=vm&&vm.collected&&vm.collected.includes(t.id);const col=got?'#3fb950':'#f2c14e';const r=9;
   g.fillStyle=col;g.strokeStyle='#1b1400';g.lineWidth=1.5;
   if(t.label==='cube'){g.fillRect(u-r,v-r,2*r,2*r);g.strokeRect(u-r,v-r,2*r,2*r)}else if(t.label==='cylinder'){g.beginPath();g.arc(u,v,r,0,7);g.fill();g.stroke();g.beginPath();g.arc(u,v,r*.5,0,7);g.stroke()}
   else if(t.label==='sphere'){g.beginPath();g.arc(u,v,r,0,7);g.fill();g.stroke();g.fillStyle='#fff8';g.beginPath();g.arc(u-3,v-3,2.5,0,7);g.fill()}
   else{g.beginPath();g.moveTo(u,v-r);g.lineTo(u+r,v);g.lineTo(u,v+r);g.lineTo(u-r,v);g.closePath();g.fill();g.stroke()}
-  const tag=(t.reward!=null?t.reward+' pts':'? pts')+(got?' ✓ collected':' ✓');g.font='bold 11px system-ui';const w=g.measureText(tag).width+8;
+  const tag=got?'✓ collected'+(t.reward!=null?' +'+t.reward:''):(t.reward!=null?t.reward+' pts':'target · value ?');
+  HOT.push([u,v,13,`<b>Target confirmed by the robot</b> (${t.label==='red_target'?'red object, shape unknown':t.label})<br>seen ${t.hits}× from ${t.views||1} places · `+(t.reward!=null?`worth ${t.reward} pts`:'value unknown: the colour detector cannot tell the shape, so the planner counts it as 10 pts')+(got?'<br>✓ collected':'')]);g.font='bold 11px system-ui';const w=g.measureText(tag).width+8;
   g.fillStyle='#000a';g.fillRect(u+r+3,v-8,w,16);g.fillStyle=col;g.fillText(tag,u+r+7,v+4)}
  if(trail.length>1){g.strokeStyle='#3fb950';g.lineWidth=2;g.beginPath();trail.forEach(([x,y],i)=>{const[u,v]=P(x,y);i?g.lineTo(u,v):g.moveTo(u,v)});g.stroke();g.lineWidth=1}
  if(st){const[u,v]=P(st.x,st.y),yw=st.yaw_deg*Math.PI/180,f=0.5236,R=2.2*s;
   g.fillStyle='rgba(78,161,255,.13)';g.beginPath();g.moveTo(u,v);g.arc(u,v,R,-yw-f,-yw+f);g.closePath();g.fill();
   g.save();g.translate(u,v);g.rotate(-yw);g.fillStyle=st.airborne?'#d29922':'#e6edf3';g.beginPath();g.moveTo(12,0);g.lineTo(-8,7);g.lineTo(-4,0);g.lineTo(-8,-7);g.closePath();g.fill();g.restore();
   g.fillStyle='#8b96a3';g.font='11px ui-monospace,Consolas';g.fillText(`${st.x.toFixed(2)}, ${st.y.toFixed(2)}${plat==='drone'?'  z '+st.z.toFixed(1)+' m':''}`,u+12,v-10)}}
-let MAPST=null,MVIEW='both',RMIMG=null,RMINFO=null,SEEN=new Set();
+let MAPST=null,MVIEW='both',RMIMG=null,RMINFO=null,SEEN=new Set(),HOT=[];const NEED_HITS=20,NEED_VIEWS=2;   // target_mapper min_hits / min_views
+$('#map').addEventListener('mousemove',e=>{const r=$('#map').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,t=$('#tip');let best=null,bd=1;
+ for(const h of HOT){const d=Math.hypot(h[0]-x,h[1]-y)/h[2];if(d<=bd){bd=d;best=h}}
+ if(best&&!tool){t.innerHTML=best[3];t.style.display='block';t.style.left=Math.min(window.innerWidth-305,e.clientX+14)+'px';t.style.top=(e.clientY+16)+'px'}else t.style.display='none'});
+$('#map').addEventListener('mouseleave',()=>{$('#tip').style.display='none'});
 function renderDisc(ds){if(!ds||!ds.length){return}
  const name={cube:'cube',cylinder:'cylinder',sphere:'sphere',red_target:'red object (shape unknown)'};
  $('#disc').innerHTML='<tr><th>#</th><th>found at</th><th>what</th><th class="n">value</th><th>where (m)</th><th class="n">seen</th><th>check vs truth</th></tr>'+
@@ -879,7 +964,7 @@ async function loadRobotMap(){try{const i=await (await fetch('/api/robotmap')).j
  $('#rmInfo').textContent=` · robot map: ${i.source==='slam'?'SLAM (slam_toolbox)':'lidar mapper'}, ${i.known}% of the area explored`}catch(e){}}
 setInterval(loadRobotMap,1000);async function mapTick(){try{const j=await (await fetch('/api/status')).json();const st=j.ros.state;MAPST=j.ros;
  renderDisc(j.ros.discoveries);if(j.ros.discoveries&&!j.ros.discoveries.length){SEEN=new Set()}
- const vm=j.ros.vm;$('#vmInfo').textContent=vm?`${vm.planner} · ${vm.phase} · ${vm.elapsed}/${vm.budget}s · found ${(vm.targets||[]).length}`+(vm.reward_collected!=null?` · reward ${vm.reward_collected}`:''):'';
+ renderVm(j);
  if(st){if(lastPos&&Math.hypot(st.x-lastPos[0],st.y-lastPos[1])>2.5)trail=[];if(!lastPos||Math.hypot(st.x-lastPos[0],st.y-lastPos[1])>0.03){trail.push([st.x,st.y]);if(trail.length>3000)trail.shift();lastPos=[st.x,st.y]}}
  drawMap(st)}catch(e){}}
 setInterval(mapTick,200);window.addEventListener('resize',()=>drawMap(null));
