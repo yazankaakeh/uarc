@@ -112,9 +112,9 @@ are measured against Gazebo ground truth on fixed world seeds.
 | Drone E-STOP and override | `bash scripts/run_trials.sh drone-control 20` | E-STOP to landing started 285 ms mean; override 1.07 s; 0 violations |
 | Shape detection (train seeds 1–10, test 101–105) | `bash scripts/run_trials.sh scene-all` | YOLO11n: precision 0.944, recall 0.979, shape accuracy 98.1%; colour baseline 0.930 / 0.966 |
 | Localisation | `bash scripts/run_trials.sh rover-mission-slam`, `rover-mission-wheel` | SLAM 8.3 cm mean error (2.1% of distance); wheel odometry 29 cm (10.2%); 10 of 10 missions each |
-| Rover value bench (seeds 201–210, 150 s) | `bash scripts/run_trials.sh value-bench` | value 85, expected 85, nearest 72 of 112 points |
-| Drone value bench (seeds 201–210, 75 s) | `bash scripts/run_trials.sh aerial-dataset`, `aerial-train`, `drone-value-bench` | value 80, nearest 57 of 112; aerial model mAP50 0.995 |
-| 360-degree rig | `bash scripts/run_cam360.sh` | reward 89 vs 85 with one camera; robot-node CPU 182% vs 80% of one core |
+| Rover value bench (seeds 201–210, 150 s) | `bash scripts/run_trials.sh value-bench` | value 87, expected 83, nearest 71 of 112 points (repeated 2026-12-05 after `merge_m`; first run 85 / 85 / 72) |
+| Drone value bench (seeds 201–210, 75 s) | `bash scripts/run_trials.sh aerial-dataset`, `aerial-train`, `drone-value-bench` | value 78, nearest 60 of 112 (repeated 2026-12-05; first run 80 / 57); aerial model mAP50 0.995 |
+| 360-degree rig | `bash scripts/run_cam360.sh` | detector mAP50 0.992; reward 82 vs 87 with one camera; targets found 4.0 vs 3.8; 1.0 false target per world vs 0; location error 8 vs 14 cm; robot-node CPU 187% vs 83% of one core |
 | Embedded resource profiles | `bash scripts/run_embedded.sh "desktop jetson pi pi_tuned" "201 202 203"` | targets found 4.0 / 4.0 / 1.3 / 2.0 of 4; 0 safety violations in every profile |
 | Software reuse | `python3 scripts/compute_reuse.py` | rover 80.4%, drone 89.4% (with supervisory layer) |
 
@@ -123,10 +123,9 @@ Summaries: `python3 scripts/summarize_results.py` (writes `results/summary.csv`)
 
 Caveats for these experiments:
 - `value-bench` overwrites the official `vm_*` results; `git checkout -- results/` restores them.
-- The 360-degree rig's detector was trained on labels made with a wrong camera pose (mAP50 0.63).
-  The pose is corrected in the code; the dataset, training and missions have not been repeated.
-- The adaptive exploration mode has only single Control Center runs (seed 1: 3 of 3 targets in
-  145 s; seed 7: 3 of 3 in 130 s). It has no benchmark yet, and the seed 7 run predates `merge_m`.
+- The 360-degree rig was repeated on 2026-12-05 with the corrected camera pose (new dataset, training and missions). The first detector, trained on shifted labels, had reached mAP50 0.63. The rig now confirms about one false target per world; the cause has not been analysed.
+- The adaptive exploration mode has single runs only, no benchmark (seed 1: 3 of 3 targets in 145 s). Seed 7 repeated on 2026-12-05 with `merge_m`: all 3 targets reached (50 of 50 points against ground truth), but the mission counted 60, because the cube was confirmed twice about 0.7 m apart; `merge_m` merges different classes only.
+- The embedded profiles were measured before `merge_m` and have not been repeated.
 - The embedded profiles are Linux cgroup limits on the laptop, not real boards.
 
 [PAPER.md](PAPER.md) and [FINAL_REPORT.pdf](FINAL_REPORT.pdf) discuss these results.

@@ -2,11 +2,11 @@
 
 **Yazan Kaakeh** · Graduate School, Bahçeşehir University (BAU), Istanbul, Türkiye · ARI5007 Embedded AI, Fall 2026–2027 · Instructor: Asst. Prof. Suzan Ureten
 
-Version of 2026-12-05.
+Version of 2026-12-06 (value benchmarks repeated on 2026-12-05).
 
 ## Abstract
 
-Robot software is usually rewritten for each vehicle, even when the task is the same. This paper presents UARC (Universal AI Robotic Controller), a ROS 2 architecture in which one AI core drives both a differential-drive rover and a PX4 quadrotor. Perception, target mapping, value-aware mission planning and supervisory control are shared; only a thin adapter per vehicle differs. In Gazebo Harmonic with PX4 software-in-the-loop, 80.4% of the student-authored code the rover runs is shared, and 89.4% of the drone's. The abstraction adds under 1 ms of middleware latency. All 52 demonstration missions succeeded, and no safety violation occurred in more than 85 supervisory-control trials; an emergency stop takes effect in 285 ms on both vehicles. A YOLO11n detector trained only on automatically labelled simulator images reaches precision 0.944 and recall 0.979 on unseen worlds. The same value-aware planner collects more reward than a greedy baseline on both platforms: 85 against 72 points on the rover, and 80 against 57 on the drone. Under a CPU-only, Raspberry-Pi-class resource limit the detector becomes the bottleneck, while the safety layer is unaffected. All results are from simulation.
+Robot software is usually rewritten for each vehicle, even when the task is the same. This paper presents UARC (Universal AI Robotic Controller), a ROS 2 architecture in which one AI core drives both a differential-drive rover and a PX4 quadrotor. Perception, target mapping, value-aware mission planning and supervisory control are shared; only a thin adapter per vehicle differs. In Gazebo Harmonic with PX4 software-in-the-loop, 80.4% of the student-authored code the rover runs is shared, and 89.4% of the drone's. The abstraction adds under 1 ms of middleware latency. All 52 demonstration missions succeeded, and no safety violation occurred in more than 85 supervisory-control trials; an emergency stop takes effect in 285 ms on both vehicles. A YOLO11n detector trained only on automatically labelled simulator images reaches precision 0.944 and recall 0.979 on unseen worlds. The same value-aware planner collects more reward than a greedy baseline on both platforms: 87 against 71 points on the rover, and 78 against 60 on the drone. Under a CPU-only, Raspberry-Pi-class resource limit the detector becomes the bottleneck, while the safety layer is unaffected. All results are from simulation.
 
 **Keywords:** embedded AI, ROS 2, PX4, software reuse, supervisory control, YOLO, orienteering, simulation.
 
@@ -126,10 +126,10 @@ The same planner beats the greedy baseline on both platforms, on the same ten un
 
 | Platform (budget) | Value-aware | Nearest-first | Win / loss / tie | Targets found | False targets | Location error |
 | --- | --- | --- | --- | --- | --- | --- |
-| Rover (150 s) | 85 | 72 | 5 / 1 / 4 | 3.9 of 4 | 0 | 14 cm |
-| Drone (75 s) | 80 | 57 | 8 / 0 / 2 | 3.8 of 4 | 0 | 13 cm |
+| Rover (150 s) | 87 | 71 | 5 / 1 / 4 | 3.8 of 4 | 0 | 14 cm |
+| Drone (75 s) | 78 | 60 | 6 / 0 / 4 | 3.6 of 4 | 0 | 14 cm |
 
-The advantage grows on the drone because its budget leaves room for only two targets after exploring, so the choice matters more. The drone mission reused the rover's mapper, planner and mission code unchanged.
+On the drone the budget leaves room for only two targets after exploring, so the choice of which two matters; the value-aware planner won 6 of the 10 worlds there and lost none. The drone mission reused the rover's mapper, planner and mission code unchanged.
 
 In a first check of the adaptive mode (one random world, colour detector, SLAM, 180 s budget), the fixed procedure confirmed 1 of 3 targets. The adaptive procedure confirmed and collected 3 of 3 in 145 s with no false target. This is a single run, not a benchmark.
 

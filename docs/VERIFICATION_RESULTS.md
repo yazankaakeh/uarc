@@ -26,12 +26,13 @@ Run on 2026-12-05: `python3 -m pytest src -q --ignore=src/external` → **29 pas
 | Command priority and modes | 85+ control trials, 0 violations (E-STOP, override, remote link with delay and loss) |
 | E-STOP | Rover stopped in 285 ms mean; drone PX4 landing started in 285 ms mean |
 | Detector on unseen worlds | precision 0.944, recall 0.979 |
-| Target mapping | 3.8–3.9 of 4 targets found, 0 false targets, 13–14 cm location error |
+| Target mapping (one camera) | 3.6–3.8 of 4 targets found, 0 false targets, 14 cm location error |
 | Safety under resource limits | 0 violations in the desktop, Jetson-class and Pi-class profiles |
 
 ## Not verified
 
 - No hardware: no claim about real sensors, flight safety or battery life.
-- The `merge_m` change in `target_mapper` was checked offline only; the seed 7 YOLO mission has not been repeated with it.
+- Same-class duplicates are not handled: in the seed 7 adaptive run the cube was confirmed twice about 0.7 m apart, so the mission counted 60 points where 50 exist. `merge_m` merges different classes only.
 - The adaptive exploration mode has single runs only, no benchmark.
-- The 360-degree detector has not been retrained after the camera-pose correction.
+- The four-camera rig confirms about one false target per world; the cause has not been analysed.
+- The embedded resource profiles were measured before the `merge_m` change and have not been repeated.

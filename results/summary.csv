@@ -13,6 +13,38 @@ Perception [yolo@cuda:0/320] ai_yolo_gpu320_20261118_103548,detector processing,
 Perception [yolo@cuda:0/320] ai_yolo_gpu320_20261118_103548,image -> detection age (sim clock),ms,300,51.14666666666667,44.0,100.0,20.0,216.0,perception/ai_yolo_gpu320_20261118_103548.csv
 Perception [yolo@cuda:0/640] ai_yolo_gpu640_20261118_103548,detector processing,ms,300,38.00247666666667,45.0905,55.889,10.424,71.645,perception/ai_yolo_gpu640_20261118_103548.csv
 Perception [yolo@cuda:0/640] ai_yolo_gpu640_20261118_103548,image -> detection age (sim clock),ms,300,64.05333333333333,68.0,88.0,24.0,104.0,perception/ai_yolo_gpu640_20261118_103548.csv
+Perception [yolo@cuda:0/320] emb_desktop,detector processing,ms,300,28.993236666666665,26.7845,49.007,9.778,261.873,perception/emb_desktop.csv
+Perception [yolo@cuda:0/320] emb_desktop,image -> detection age (sim clock),ms,300,49.74666666666667,48.0,72.0,20.0,284.0,perception/emb_desktop.csv
+Perception [yolo@cuda:0/320] emb_desktop_s201,detector processing,ms,771,24.18901037613489,21.107,39.399,7.672,241.049,perception/emb_desktop_s201.csv
+Perception [yolo@cuda:0/320] emb_desktop_s201,image -> detection age (sim clock),ms,771,44.311284046692606,44.0,64.0,16.0,260.0,perception/emb_desktop_s201.csv
+Perception [yolo@cuda:0/320] emb_desktop_s202,detector processing,ms,867,24.464017301038062,19.581,46.494,7.391,325.484,perception/emb_desktop_s202.csv
+Perception [yolo@cuda:0/320] emb_desktop_s202,image -> detection age (sim clock),ms,867,51.18339100346021,44.0,84.0,16.0,340.0,perception/emb_desktop_s202.csv
+Perception [yolo@cuda:0/320] emb_desktop_s203,detector processing,ms,751,25.499636484687084,20.512,48.416,10.45,305.831,perception/emb_desktop_s203.csv
+Perception [yolo@cuda:0/320] emb_desktop_s203,image -> detection age (sim clock),ms,751,46.56191744340879,40.0,80.0,20.0,336.0,perception/emb_desktop_s203.csv
+Perception [yolo@cuda:0/320] emb_jetson,detector processing,ms,300,21.62574,17.698,39.67,8.247,184.697,perception/emb_jetson.csv
+Perception [yolo@cuda:0/320] emb_jetson,image -> detection age (sim clock),ms,300,-250.25333333333333,32.0,64.0,-21936.0,200.0,perception/emb_jetson.csv
+Perception [yolo@cuda:0/320] emb_jetson_s201,detector processing,ms,824,26.362436893203885,21.8215,49.476,9.215,238.891,perception/emb_jetson_s201.csv
+Perception [yolo@cuda:0/320] emb_jetson_s201,image -> detection age (sim clock),ms,824,47.57281553398058,40.0,76.0,20.0,644.0,perception/emb_jetson_s201.csv
+Perception [yolo@cuda:0/320] emb_jetson_s202,detector processing,ms,776,29.073596649484536,27.2145,49.361,9.703,213.506,perception/emb_jetson_s202.csv
+Perception [yolo@cuda:0/320] emb_jetson_s202,image -> detection age (sim clock),ms,776,47.628865979381445,44.0,68.0,24.0,224.0,perception/emb_jetson_s202.csv
+Perception [yolo@cuda:0/320] emb_jetson_s203,detector processing,ms,751,23.01946338215712,19.851,37.292,8.894,260.622,perception/emb_jetson_s203.csv
+Perception [yolo@cuda:0/320] emb_jetson_s203,image -> detection age (sim clock),ms,751,51.36617842876165,44.0,72.0,16.0,768.0,perception/emb_jetson_s203.csv
+Perception [yolo@cpu/320] emb_pi,detector processing,ms,300,165.46199333333334,168.176,226.485,44.393,292.798,perception/emb_pi.csv
+Perception [yolo@cpu/320] emb_pi,image -> detection age (sim clock),ms,300,666.04,670.0,892.0,52.0,1092.0,perception/emb_pi.csv
+Perception [yolo@cpu/320] emb_pi_s201,detector processing,ms,548,190.1807901459854,187.00150000000002,287.362,99.741,416.206,perception/emb_pi_s201.csv
+Perception [yolo@cpu/320] emb_pi_s201,image -> detection age (sim clock),ms,548,772.5182481751825,758.0,1076.0,416.0,1648.0,perception/emb_pi_s201.csv
+Perception [yolo@cpu/320] emb_pi_s202,detector processing,ms,483,180.37074120082815,184.026,285.133,55.728,400.77,perception/emb_pi_s202.csv
+Perception [yolo@cpu/320] emb_pi_s202,image -> detection age (sim clock),ms,483,567.527950310559,712.0,976.0,-17268.0,1196.0,perception/emb_pi_s202.csv
+Perception [yolo@cpu/320] emb_pi_s203,detector processing,ms,594,198.31029966329967,197.055,284.876,50.586,389.974,perception/emb_pi_s203.csv
+Perception [yolo@cpu/320] emb_pi_s203,image -> detection age (sim clock),ms,594,763.6767676767677,776.0,1088.0,60.0,1616.0,perception/emb_pi_s203.csv
+Perception [yolo@cpu/320] emb_pi_tuned,detector processing,ms,300,153.65752333333333,155.522,209.424,45.725,329.993,perception/emb_pi_tuned.csv
+Perception [yolo@cpu/320] emb_pi_tuned,image -> detection age (sim clock),ms,300,212.84,220.0,320.0,52.0,420.0,perception/emb_pi_tuned.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s201,detector processing,ms,648,172.70046450617284,174.8545,245.787,86.48,353.298,perception/emb_pi_tuned_s201.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s201,image -> detection age (sim clock),ms,648,247.4506172839506,236.0,364.0,108.0,496.0,perception/emb_pi_tuned_s201.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s202,detector processing,ms,643,163.3372628304821,165.909,207.765,79.228,306.637,perception/emb_pi_tuned_s202.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s202,image -> detection age (sim clock),ms,643,231.1601866251944,224.0,332.0,92.0,496.0,perception/emb_pi_tuned_s202.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s203,detector processing,ms,540,174.87710185185185,176.1135,263.163,87.681,394.636,perception/emb_pi_tuned_s203.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s203,image -> detection age (sim clock),ms,540,92.74814814814815,240.0,376.0,-17268.0,504.0,perception/emb_pi_tuned_s203.csv
 Perception [color] rover_20261117_215010,detector processing,ms,300,1.9203599999999998,1.8145,3.0,0.968,4.174,perception/rover_20261117_215010.csv
 Perception [color] rover_20261117_215010,image -> detection age (sim clock),ms,300,26.133333333333333,28.0,32.0,12.0,36.0,perception/rover_20261117_215010.csv
 Resources ai_yolo_cpu320_20261118_103548,cpu_total_pct,% (all cores=100*N),35,44.22857142857143,43.8,54.8,30.4,56.3,resources/ai_yolo_cpu320_20261118_103548.csv
@@ -51,6 +83,15 @@ Resources cam1_201_20261128_172635,gazebo_cpu_pct,% of 1 core,153,253.2483660130
 Resources cam1_201_20261128_172635,uarc_nodes_cpu_pct,% of 1 core,153,80.18169934640522,81.0,89.0,0.0,93.9,resources/cam1_201_20261128_172635.csv
 Resources cam1_201_20261128_172635,uarc_nodes_rss_mb,MB,153,1712.5450980392156,1723.9,1724.2,0.0,1724.2,resources/cam1_201_20261128_172635.csv
 Resources cam1_201_20261128_172635,gazebo_rss_mb,MB,153,624.9601307189544,629.1,629.6,0.0,631.8,resources/cam1_201_20261128_172635.csv
+Resources cam1_201_20261205_221644,cpu_total_pct,% (all cores=100*N),153,34.20718954248366,33.8,44.0,14.6,47.3,resources/cam1_201_20261205_221644.csv
+Resources cam1_201_20261205_221644,ram_used_mb,MB,153,2667.0549019607843,2662.7,2772.7,2574.8,2810.7,resources/cam1_201_20261205_221644.csv
+Resources cam1_201_20261205_221644,gpu_mem_mb,MB,153,1798.7189542483661,1790.0,1850.0,1774.0,2017.0,resources/cam1_201_20261205_221644.csv
+Resources cam1_201_20261205_221644,gpu_util_pct,%,153,17.30718954248366,14.0,38.0,0.0,83.0,resources/cam1_201_20261205_221644.csv
+Resources cam1_201_20261205_221644,gz_rtf,x,153,1.0087112375912413,1.0001320174263002,1.1109608227998047,0.7800029094108522,1.3657209504325238,resources/cam1_201_20261205_221644.csv
+Resources cam1_201_20261205_221644,gazebo_cpu_pct,% of 1 core,153,279.5124183006536,278.3,323.1,0.0,343.9,resources/cam1_201_20261205_221644.csv
+Resources cam1_201_20261205_221644,uarc_nodes_cpu_pct,% of 1 core,153,84.23137254901961,83.7,94.0,0.0,171.0,resources/cam1_201_20261205_221644.csv
+Resources cam1_201_20261205_221644,uarc_nodes_rss_mb,MB,153,1710.9575163398692,1722.0,1723.1,0.0,1723.1,resources/cam1_201_20261205_221644.csv
+Resources cam1_201_20261205_221644,gazebo_rss_mb,MB,153,701.0679738562092,705.6,707.2,0.0,708.3,resources/cam1_201_20261205_221644.csv
 Resources cam1_202_20261128_172635,cpu_total_pct,% (all cores=100*N),153,33.751633986928105,33.0,44.3,25.7,48.1,resources/cam1_202_20261128_172635.csv
 Resources cam1_202_20261128_172635,ram_used_mb,MB,153,2469.8287581699346,2470.2,2513.4,2371.0,2595.7,resources/cam1_202_20261128_172635.csv
 Resources cam1_202_20261128_172635,gpu_mem_mb,MB,153,1910.9607843137255,1917.0,1917.0,1895.0,1917.0,resources/cam1_202_20261128_172635.csv
@@ -60,6 +101,15 @@ Resources cam1_202_20261128_172635,gazebo_cpu_pct,% of 1 core,153,252.8901960784
 Resources cam1_202_20261128_172635,uarc_nodes_cpu_pct,% of 1 core,153,80.05686274509804,81.0,87.7,0.0,89.7,resources/cam1_202_20261128_172635.csv
 Resources cam1_202_20261128_172635,uarc_nodes_rss_mb,MB,153,1720.0816993464052,1731.5,1731.6,0.0,1731.6,resources/cam1_202_20261128_172635.csv
 Resources cam1_202_20261128_172635,gazebo_rss_mb,MB,153,618.5967320261439,622.5,624.1,0.0,625.3,resources/cam1_202_20261128_172635.csv
+Resources cam1_202_20261205_221644,cpu_total_pct,% (all cores=100*N),153,35.30522875816993,34.1,49.3,19.1,50.4,resources/cam1_202_20261205_221644.csv
+Resources cam1_202_20261205_221644,ram_used_mb,MB,153,2647.0235294117647,2654.5,2696.2,2565.8,2719.5,resources/cam1_202_20261205_221644.csv
+Resources cam1_202_20261205_221644,gpu_mem_mb,MB,153,1801.2156862745098,1815.0,1817.0,1783.0,1861.0,resources/cam1_202_20261205_221644.csv
+Resources cam1_202_20261205_221644,gpu_util_pct,%,153,12.366013071895425,12.0,24.0,0.0,27.0,resources/cam1_202_20261205_221644.csv
+Resources cam1_202_20261205_221644,gz_rtf,x,153,1.0675711789449478,1.0000770059294566,1.3373167541717597,0.6308387079477004,4.157178772198035,resources/cam1_202_20261205_221644.csv
+Resources cam1_202_20261205_221644,gazebo_cpu_pct,% of 1 core,153,249.9065359477124,251.0,286.7,0.0,334.4,resources/cam1_202_20261205_221644.csv
+Resources cam1_202_20261205_221644,uarc_nodes_cpu_pct,% of 1 core,153,82.21045751633987,82.4,89.4,0.0,118.4,resources/cam1_202_20261205_221644.csv
+Resources cam1_202_20261205_221644,uarc_nodes_rss_mb,MB,153,1711.0575163398692,1722.5,1722.7,0.0,1722.7,resources/cam1_202_20261205_221644.csv
+Resources cam1_202_20261205_221644,gazebo_rss_mb,MB,153,621.7163398692811,626.2,626.2,0.0,626.3,resources/cam1_202_20261205_221644.csv
 Resources cam1_203_20261128_172635,cpu_total_pct,% (all cores=100*N),153,33.509803921568626,32.7,41.2,23.4,47.5,resources/cam1_203_20261128_172635.csv
 Resources cam1_203_20261128_172635,ram_used_mb,MB,153,2448.994117647059,2458.5,2492.7,2359.0,2586.6,resources/cam1_203_20261128_172635.csv
 Resources cam1_203_20261128_172635,gpu_mem_mb,MB,153,1910.8431372549019,1917.0,1917.0,1895.0,1917.0,resources/cam1_203_20261128_172635.csv
@@ -69,6 +119,15 @@ Resources cam1_203_20261128_172635,gazebo_cpu_pct,% of 1 core,153,257.9836601307
 Resources cam1_203_20261128_172635,uarc_nodes_cpu_pct,% of 1 core,153,80.14313725490196,80.3,87.6,0.0,92.0,resources/cam1_203_20261128_172635.csv
 Resources cam1_203_20261128_172635,uarc_nodes_rss_mb,MB,153,1707.7738562091504,1719.8,1720.3,0.0,1720.3,resources/cam1_203_20261128_172635.csv
 Resources cam1_203_20261128_172635,gazebo_rss_mb,MB,153,619.262091503268,623.4,623.5,0.0,626.1,resources/cam1_203_20261128_172635.csv
+Resources cam1_203_20261205_221644,cpu_total_pct,% (all cores=100*N),155,32.770967741935486,32.1,42.2,21.3,49.8,resources/cam1_203_20261205_221644.csv
+Resources cam1_203_20261205_221644,ram_used_mb,MB,155,2651.1458064516128,2660.9,2694.7,2565.2,2737.7,resources/cam1_203_20261205_221644.csv
+Resources cam1_203_20261205_221644,gpu_mem_mb,MB,155,1724.8,1722.0,1734.0,1722.0,1740.0,resources/cam1_203_20261205_221644.csv
+Resources cam1_203_20261205_221644,gpu_util_pct,%,155,13.606451612903227,13.0,25.0,0.0,26.0,resources/cam1_203_20261205_221644.csv
+Resources cam1_203_20261205_221644,gz_rtf,x,155,1.0539623489030312,1.0000557531082357,1.2004005736714343,0.5082880819279062,3.699360380590196,resources/cam1_203_20261205_221644.csv
+Resources cam1_203_20261205_221644,gazebo_cpu_pct,% of 1 core,155,253.56774193548387,255.9,286.9,0.0,301.0,resources/cam1_203_20261205_221644.csv
+Resources cam1_203_20261205_221644,uarc_nodes_cpu_pct,% of 1 core,155,81.87483870967742,82.0,89.6,0.0,110.2,resources/cam1_203_20261205_221644.csv
+Resources cam1_203_20261205_221644,uarc_nodes_rss_mb,MB,155,1712.5206451612903,1724.0,1724.4,0.0,1724.4,resources/cam1_203_20261205_221644.csv
+Resources cam1_203_20261205_221644,gazebo_rss_mb,MB,155,619.3470967741936,623.4,623.6,0.0,626.1,resources/cam1_203_20261205_221644.csv
 Resources cam4_201_20261128_172635,cpu_total_pct,% (all cores=100*N),152,45.01907894736842,43.75,56.7,32.5,59.7,resources/cam4_201_20261128_172635.csv
 Resources cam4_201_20261128_172635,ram_used_mb,MB,152,5489.132236842105,5489.65,5564.2,5385.3,5581.0,resources/cam4_201_20261128_172635.csv
 Resources cam4_201_20261128_172635,gpu_mem_mb,MB,152,2493.7368421052633,2499.0,2499.0,2479.0,2499.0,resources/cam4_201_20261128_172635.csv
@@ -78,6 +137,15 @@ Resources cam4_201_20261128_172635,gazebo_cpu_pct,% of 1 core,152,285.5368421052
 Resources cam4_201_20261128_172635,uarc_nodes_cpu_pct,% of 1 core,152,181.45394736842104,172.4,235.5,0.0,255.4,resources/cam4_201_20261128_172635.csv
 Resources cam4_201_20261128_172635,uarc_nodes_rss_mb,MB,152,6332.587500000001,6377.5,6378.0,0.0,6378.0,resources/cam4_201_20261128_172635.csv
 Resources cam4_201_20261128_172635,gazebo_rss_mb,MB,152,762.5276315789473,767.6,767.7,0.0,768.2,resources/cam4_201_20261128_172635.csv
+Resources cam4_201_20261205_221644,cpu_total_pct,% (all cores=100*N),153,44.02418300653595,43.0,52.2,35.4,56.3,resources/cam4_201_20261205_221644.csv
+Resources cam4_201_20261205_221644,ram_used_mb,MB,153,5699.597385620915,5707.9,5777.7,5607.2,5791.5,resources/cam4_201_20261205_221644.csv
+Resources cam4_201_20261205_221644,gpu_mem_mb,MB,153,2402.1307189542486,2396.0,2412.0,2390.0,2431.0,resources/cam4_201_20261205_221644.csv
+Resources cam4_201_20261205_221644,gpu_util_pct,%,153,19.895424836601308,16.0,44.0,4.0,100.0,resources/cam4_201_20261205_221644.csv
+Resources cam4_201_20261205_221644,gz_rtf,x,153,1.0289315927537126,1.0000862574397043,1.0710559969496325,0.8115305506762281,3.5422085138752735,resources/cam4_201_20261205_221644.csv
+Resources cam4_201_20261205_221644,gazebo_cpu_pct,% of 1 core,153,284.3326797385621,286.0,306.3,0.0,323.5,resources/cam4_201_20261205_221644.csv
+Resources cam4_201_20261205_221644,uarc_nodes_cpu_pct,% of 1 core,153,186.83660130718954,175.6,250.1,0.0,279.1,resources/cam4_201_20261205_221644.csv
+Resources cam4_201_20261205_221644,uarc_nodes_rss_mb,MB,153,6360.511764705882,6403.8,6404.0,0.0,6404.1,resources/cam4_201_20261205_221644.csv
+Resources cam4_201_20261205_221644,gazebo_rss_mb,MB,153,765.6960784313726,770.8,770.8,0.0,770.8,resources/cam4_201_20261205_221644.csv
 Resources cam4_202_20261128_172635,cpu_total_pct,% (all cores=100*N),152,44.34078947368421,42.95,54.0,36.4,57.0,resources/cam4_202_20261128_172635.csv
 Resources cam4_202_20261128_172635,ram_used_mb,MB,152,5501.051973684211,5504.75,5534.5,5402.6,5581.9,resources/cam4_202_20261128_172635.csv
 Resources cam4_202_20261128_172635,gpu_mem_mb,MB,152,2493.6052631578946,2499.0,2499.0,2479.0,2499.0,resources/cam4_202_20261128_172635.csv
@@ -87,6 +155,15 @@ Resources cam4_202_20261128_172635,gazebo_cpu_pct,% of 1 core,152,286.4789473684
 Resources cam4_202_20261128_172635,uarc_nodes_cpu_pct,% of 1 core,152,183.83881578947367,173.0,251.0,0.0,280.5,resources/cam4_202_20261128_172635.csv
 Resources cam4_202_20261128_172635,uarc_nodes_rss_mb,MB,152,6343.731578947368,6389.6,6390.2,0.0,6390.2,resources/cam4_202_20261128_172635.csv
 Resources cam4_202_20261128_172635,gazebo_rss_mb,MB,152,764.1756578947368,769.2,769.4,0.0,769.9,resources/cam4_202_20261128_172635.csv
+Resources cam4_202_20261205_221644,cpu_total_pct,% (all cores=100*N),155,44.19096774193549,43.4,53.6,37.4,60.0,resources/cam4_202_20261205_221644.csv
+Resources cam4_202_20261205_221644,ram_used_mb,MB,155,5688.2554838709675,5688.0,5761.6,5586.8,5782.7,resources/cam4_202_20261205_221644.csv
+Resources cam4_202_20261205_221644,gpu_mem_mb,MB,155,2361.277419354839,2365.0,2373.0,2326.0,2373.0,resources/cam4_202_20261205_221644.csv
+Resources cam4_202_20261205_221644,gpu_util_pct,%,155,19.780645161290323,15.0,54.0,5.0,100.0,resources/cam4_202_20261205_221644.csv
+Resources cam4_202_20261205_221644,gz_rtf,x,155,1.0424021519662494,1.0002305531424993,1.2701033546604854,0.701412170658491,3.1166604982760973,resources/cam4_202_20261205_221644.csv
+Resources cam4_202_20261205_221644,gazebo_cpu_pct,% of 1 core,155,285.76516129032257,290.4,309.0,0.0,316.1,resources/cam4_202_20261205_221644.csv
+Resources cam4_202_20261205_221644,uarc_nodes_cpu_pct,% of 1 core,155,186.90193548387097,175.8,253.8,0.0,338.5,resources/cam4_202_20261205_221644.csv
+Resources cam4_202_20261205_221644,uarc_nodes_rss_mb,MB,155,6331.953548387097,6374.6,6374.9,0.0,6374.9,resources/cam4_202_20261205_221644.csv
+Resources cam4_202_20261205_221644,gazebo_rss_mb,MB,155,763.6406451612903,768.6,768.7,0.0,769.2,resources/cam4_202_20261205_221644.csv
 Resources cam4_203_20261128_172635,cpu_total_pct,% (all cores=100*N),153,43.26274509803921,42.2,52.2,35.9,58.6,resources/cam4_203_20261128_172635.csv
 Resources cam4_203_20261128_172635,ram_used_mb,MB,153,5510.6241830065355,5518.7,5547.0,5431.9,5575.9,resources/cam4_203_20261128_172635.csv
 Resources cam4_203_20261128_172635,gpu_mem_mb,MB,153,2493.7712418300653,2499.0,2499.0,2479.0,2499.0,resources/cam4_203_20261128_172635.csv
@@ -96,6 +173,15 @@ Resources cam4_203_20261128_172635,gazebo_cpu_pct,% of 1 core,153,283.8169934640
 Resources cam4_203_20261128_172635,uarc_nodes_cpu_pct,% of 1 core,153,182.47647058823532,173.2,235.6,0.0,267.3,resources/cam4_203_20261128_172635.csv
 Resources cam4_203_20261128_172635,uarc_nodes_rss_mb,MB,153,6365.802614379085,6409.7,6410.7,0.0,6410.7,resources/cam4_203_20261128_172635.csv
 Resources cam4_203_20261128_172635,gazebo_rss_mb,MB,153,764.7124183006536,769.8,769.9,0.0,770.1,resources/cam4_203_20261128_172635.csv
+Resources cam4_203_20261205_221644,cpu_total_pct,% (all cores=100*N),154,44.7525974025974,43.5,55.7,24.1,60.2,resources/cam4_203_20261205_221644.csv
+Resources cam4_203_20261205_221644,ram_used_mb,MB,154,5699.129220779221,5693.5,5779.0,5610.7,5818.6,resources/cam4_203_20261205_221644.csv
+Resources cam4_203_20261205_221644,gpu_mem_mb,MB,154,2308.4675324675327,2312.0,2312.0,2304.0,2312.0,resources/cam4_203_20261205_221644.csv
+Resources cam4_203_20261205_221644,gpu_util_pct,%,154,17.935064935064936,15.0,35.0,6.0,100.0,resources/cam4_203_20261205_221644.csv
+Resources cam4_203_20261205_221644,gz_rtf,x,154,1.0102160108627027,1.000049752475248,1.0668114685433303,0.6971861045929052,1.7714548648800659,resources/cam4_203_20261205_221644.csv
+Resources cam4_203_20261205_221644,gazebo_cpu_pct,% of 1 core,154,283.4435064935065,286.45,312.6,0.0,394.9,resources/cam4_203_20261205_221644.csv
+Resources cam4_203_20261205_221644,uarc_nodes_cpu_pct,% of 1 core,154,187.1487012987013,177.0,257.4,0.0,283.0,resources/cam4_203_20261205_221644.csv
+Resources cam4_203_20261205_221644,uarc_nodes_rss_mb,MB,154,6332.687012987013,6376.4,6376.6,0.0,6376.6,resources/cam4_203_20261205_221644.csv
+Resources cam4_203_20261205_221644,gazebo_rss_mb,MB,154,765.1454545454546,770.2,770.2,0.0,770.7,resources/cam4_203_20261205_221644.csv
 Resources drone_20261117_220243,cpu_total_pct,% (all cores=100*N),312,24.21698717948718,24.2,25.7,22.2,26.7,resources/drone_20261117_220243.csv
 Resources drone_20261117_220243,ram_used_mb,MB,312,920.5304487179487,901.7,1000.3,865.0,1042.5,resources/drone_20261117_220243.csv
 Resources drone_20261117_220243,gpu_mem_mb,MB,312,1469.0,1469.0,1469.0,1469.0,1469.0,resources/drone_20261117_220243.csv
@@ -131,6 +217,22 @@ Supervisory control [drone] drone_override_20261127_201108,request -> mode chang
 Supervisory control [drone] drone_override_20261127_201108,request -> command at adapter,ms,20,1.975,2.05,2.4,1.2,2.6,control/drone_override_20261127_201108.csv
 Supervisory control [drone] drone_override_20261127_201108,request -> vehicle response,ms,20,1068.79,1054.95,1154.2,1003.9,1154.7,control/drone_override_20261127_201108.csv
 Supervisory control [drone] drone_override_20261127_201108,violations (sum),count,20,0,nan,nan,0,0,control/drone_override_20261127_201108.csv
+Supervisory control [rover] emb_desktop_estop,request -> mode change seen,ms,10,4.39,3.15,11.9,2.1,11.9,control/emb_desktop_estop.csv
+Supervisory control [rover] emb_desktop_estop,request -> command at adapter,ms,10,3.5,3.1,8.5,1.6,8.5,control/emb_desktop_estop.csv
+Supervisory control [rover] emb_desktop_estop,request -> vehicle response,ms,10,284.09000000000003,292.7,381.9,168.2,381.9,control/emb_desktop_estop.csv
+Supervisory control [rover] emb_desktop_estop,violations (sum),count,10,0,nan,nan,0,0,control/emb_desktop_estop.csv
+Supervisory control [rover] emb_jetson_estop,request -> mode change seen,ms,10,2.3600000000000003,2.1,4.3,1.4,4.3,control/emb_jetson_estop.csv
+Supervisory control [rover] emb_jetson_estop,request -> command at adapter,ms,10,2.41,2.1,4.4,1.5,4.4,control/emb_jetson_estop.csv
+Supervisory control [rover] emb_jetson_estop,request -> vehicle response,ms,10,262.98,269.75,381.5,159.9,381.5,control/emb_jetson_estop.csv
+Supervisory control [rover] emb_jetson_estop,violations (sum),count,10,0,nan,nan,0,0,control/emb_jetson_estop.csv
+Supervisory control [rover] emb_pi_estop,request -> mode change seen,ms,10,3.9899999999999998,2.95,9.2,1.8,9.2,control/emb_pi_estop.csv
+Supervisory control [rover] emb_pi_estop,request -> command at adapter,ms,10,3.9799999999999995,3.05,9.4,1.6,9.4,control/emb_pi_estop.csv
+Supervisory control [rover] emb_pi_estop,request -> vehicle response,ms,10,312.24,274.2,689.3,132.2,689.3,control/emb_pi_estop.csv
+Supervisory control [rover] emb_pi_estop,violations (sum),count,10,0,nan,nan,0,0,control/emb_pi_estop.csv
+Supervisory control [rover] emb_pi_tuned_estop,request -> mode change seen,ms,10,4.84,4.25,12.9,1.8,12.9,control/emb_pi_tuned_estop.csv
+Supervisory control [rover] emb_pi_tuned_estop,request -> command at adapter,ms,10,4.779999999999999,3.9499999999999997,13.0,1.4,13.0,control/emb_pi_tuned_estop.csv
+Supervisory control [rover] emb_pi_tuned_estop,request -> vehicle response,ms,10,310.45,340.9,462.0,160.4,462.0,control/emb_pi_tuned_estop.csv
+Supervisory control [rover] emb_pi_tuned_estop,violations (sum),count,10,0,nan,nan,0,0,control/emb_pi_tuned_estop.csv
 Supervisory control [rover] estop_20261118_005603,request -> mode change seen,ms,10,5.59,4.65,12.3,2.7,12.3,control/estop_20261118_005603.csv
 Supervisory control [rover] estop_20261118_005603,request -> command at adapter,ms,10,5.64,4.75,12.6,2.1,12.6,control/estop_20261118_005603.csv
 Supervisory control [rover] estop_20261118_005603,request -> vehicle response,ms,10,284.97,287.8,398.0,166.4,398.0,control/estop_20261118_005603.csv
@@ -181,15 +283,18 @@ Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,recall at 6-max m,rati
 "Localization [slam] (slam run, 10 missions)",position error,m,1176,0.08267057823129252,0.09834999999999999,0.1623,0.0,0.1785,localization
 "Localization [slam] (slam run, 10 missions)",heading error,deg,1176,0.4509200680272109,0.248,1.773,0.0,6.096,localization
 "Localization [slam] (slam run, 10 missions)",final error / distance travelled (per mission),%,10,2.098406776009614,2.1985242231239335,2.3990757102079647,1.581169246514008,2.3990757102079647,localization
-"Localization [state] (value missions, ground-truth nav, 20 missions)",position error,m,9641,0.0667309822632507,0.0433,0.2006,0.0002,0.3933,localization
-"Localization [state] (value missions, ground-truth nav, 20 missions)",heading error,deg,9641,2.917795456902811,2.423,6.108,0.0,11.242,localization
-"Localization [state] (value missions, ground-truth nav, 20 missions)",final error / distance travelled (per mission),%,20,0.1356700370635096,0.1338981759971346,0.2578693735260945,0.022692307692307692,0.3522504892367906,localization
+"Localization [slam] (value missions, ground-truth nav, 1 missions)",position error,m,636,0.16347704402515723,0.17049999999999998,0.303,0.0,0.3131,localization
+"Localization [slam] (value missions, ground-truth nav, 1 missions)",heading error,deg,636,2.1783694968553458,1.2545,7.581,0.0,14.551,localization
+"Localization [slam] (value missions, ground-truth nav, 1 missions)",final error / distance travelled (per mission),%,1,0.30301148711580256,0.30301148711580256,0.30301148711580256,0.30301148711580256,0.30301148711580256,localization
+"Localization [state] (value missions, ground-truth nav, 20 missions)",position error,m,19166,0.06860862986538661,0.0475,0.1988,0.0002,0.3943,localization
+"Localization [state] (value missions, ground-truth nav, 20 missions)",heading error,deg,19166,2.9426542836272565,2.429,6.13,0.0,11.432,localization
+"Localization [state] (value missions, ground-truth nav, 20 missions)",final error / distance travelled (per mission),%,20,0.17989377965352132,0.17624997608397808,0.29142330156778357,0.02536367027228646,0.49402681412697586,localization
 "Localization [wheel] (slam run, 10 missions)",position error,m,1214,0.06181400329489291,0.0124,0.3373,0.0,0.8397,localization
 "Localization [wheel] (slam run, 10 missions)",heading error,deg,1214,1.382521416803954,0.4065,7.808,0.0,10.77,localization
 "Localization [wheel] (slam run, 10 missions)",final error / distance travelled (per mission),%,10,2.7982077167913806,2.0747043615920706,11.251507436687659,1.1316397228637414,11.251507436687659,localization
-"Localization [wheel] (value missions, ground-truth nav, 46 missions)",position error,m,30303,1.6950113652113652,0.4126,7.5434,0.0,11.8562,localization
-"Localization [wheel] (value missions, ground-truth nav, 46 missions)",heading error,deg,30303,31.90707979407979,10.248,134.85,0.0,179.959,localization
-"Localization [wheel] (value missions, ground-truth nav, 46 missions)",final error / distance travelled (per mission),%,46,15.879426071004374,11.427098523786954,44.23995889355142,2.115122134889632,50.34693617563378,localization
+"Localization [wheel] (value missions, ground-truth nav, 59 missions)",position error,m,68286,1.5457947954192661,0.3508,7.4827,0.0,11.8562,localization
+"Localization [wheel] (value missions, ground-truth nav, 59 missions)",heading error,deg,68286,29.351741367190932,7.343999999999999,124.77,0.0,179.959,localization
+"Localization [wheel] (value missions, ground-truth nav, 59 missions)",final error / distance travelled (per mission),%,59,14.641564041854993,10.610256690930983,48.17416333719981,0.2015625,50.268019011220545,localization
 "Localization [wheel] (wheel-odom run, 10 missions)",position error,m,1238,0.28568554119547657,0.11069999999999999,1.02,0.0,1.2237,localization
 "Localization [wheel] (wheel-odom run, 10 missions)",heading error,deg,1238,5.918411147011309,6.2225,15.149,0.0,16.544,localization
 "Localization [wheel] (wheel-odom run, 10 missions)",final error / distance travelled (per mission),%,10,10.214131683946347,13.338789825442898,15.495757882740282,0.16873187450566834,15.495757882740282,localization
@@ -206,9 +311,9 @@ Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,recall cube,ratio,3
 Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,recall cylinder,ratio,227,0.9383259911894273,nan,nan,213,227,scene/scene_yolo_20261128_113333.csv
 Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,recall sphere,ratio,455,1.0,nan,nan,455,455,scene/scene_yolo_20261128_113333.csv
 Scene detection [yolo@cuda:0/320] scene_yolo_20261128_113333,bearing error (TP),deg,981,1.0286544342507646,0.92,2.21,0.0,4.63,scene/scene_yolo_20261128_113333.csv
-Software reuse (SLOC) [proposal_scope],rover: shared/(shared+specific),ratio,1,0.779,nan,nan,648,184,reuse/reuse.csv
-Software reuse (SLOC) [proposal_scope],drone: shared/(shared+specific),ratio,1,0.813,nan,nan,648,149,reuse/reuse.csv
-Software reuse (SLOC) [proposal_scope],overall: shared/(shared+specific),ratio,1,0.661,nan,nan,648,333,reuse/reuse.csv
-Software reuse (SLOC) [with_control_layer],rover: shared/(shared+specific),ratio,1,0.846,nan,nan,1090,199,reuse/reuse.csv
-Software reuse (SLOC) [with_control_layer],drone: shared/(shared+specific),ratio,1,0.859,nan,nan,1090,179,reuse/reuse.csv
-Software reuse (SLOC) [with_control_layer],overall: shared/(shared+specific),ratio,1,0.743,nan,nan,1090,378,reuse/reuse.csv
+Software reuse (SLOC) [proposal_scope],rover: shared/(shared+specific),ratio,1,0.752,nan,nan,1068,352,reuse/reuse.csv
+Software reuse (SLOC) [proposal_scope],drone: shared/(shared+specific),ratio,1,0.878,nan,nan,1068,149,reuse/reuse.csv
+Software reuse (SLOC) [proposal_scope],overall: shared/(shared+specific),ratio,1,0.681,nan,nan,1068,501,reuse/reuse.csv
+Software reuse (SLOC) [with_control_layer],rover: shared/(shared+specific),ratio,1,0.804,nan,nan,1510,367,reuse/reuse.csv
+Software reuse (SLOC) [with_control_layer],drone: shared/(shared+specific),ratio,1,0.894,nan,nan,1510,179,reuse/reuse.csv
+Software reuse (SLOC) [with_control_layer],overall: shared/(shared+specific),ratio,1,0.734,nan,nan,1510,546,reuse/reuse.csv
