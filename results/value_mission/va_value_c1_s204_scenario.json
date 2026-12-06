@@ -1,0 +1,126 @@
+{
+ "seed": 204,
+ "objects": [
+  {
+   "name": "wall_n",
+   "kind": "wall",
+   "x": 3.0,
+   "y": 6.0,
+   "z": 0.3,
+   "sx": 10.0,
+   "sy": 0.2,
+   "h": 0.6,
+   "reward": 0
+  },
+  {
+   "name": "wall_s",
+   "kind": "wall",
+   "x": 3.0,
+   "y": -3.0,
+   "z": 0.3,
+   "sx": 10.0,
+   "sy": 0.2,
+   "h": 0.6,
+   "reward": 0
+  },
+  {
+   "name": "wall_e",
+   "kind": "wall",
+   "x": 8.0,
+   "y": 1.5,
+   "z": 0.3,
+   "sx": 0.2,
+   "sy": 9.0,
+   "h": 0.6,
+   "reward": 0
+  },
+  {
+   "name": "obs_1",
+   "kind": "obstacle",
+   "x": 1.68,
+   "y": 1.36,
+   "z": 0.25,
+   "sx": 0.6,
+   "sy": 0.82,
+   "h": 0.5,
+   "reward": 0
+  },
+  {
+   "name": "obs_2",
+   "kind": "obstacle",
+   "x": 1.84,
+   "y": 5.14,
+   "z": 0.25,
+   "sx": 0.44,
+   "sy": 0.44,
+   "h": 0.5,
+   "reward": 0
+  },
+  {
+   "name": "obs_3",
+   "kind": "obstacle",
+   "x": 5.25,
+   "y": 5.28,
+   "z": 0.25,
+   "sx": 0.92,
+   "sy": 0.89,
+   "h": 0.5,
+   "reward": 0
+  },
+  {
+   "name": "obs_4",
+   "kind": "obstacle",
+   "x": 1.8,
+   "y": -0.85,
+   "z": 0.25,
+   "sx": 0.58,
+   "sy": 0.54,
+   "h": 0.5,
+   "reward": 0
+  },
+  {
+   "name": "tgt_cylinder_1",
+   "kind": "cylinder",
+   "x": 3.29,
+   "y": 0.12,
+   "z": 0.25,
+   "sx": 0.4,
+   "sy": 0.4,
+   "h": 0.5,
+   "reward": 20
+  },
+  {
+   "name": "tgt_cube_2",
+   "kind": "cube",
+   "x": 5.62,
+   "y": -2.13,
+   "z": 0.2,
+   "sx": 0.4,
+   "sy": 0.4,
+   "h": 0.4,
+   "reward": 10
+  },
+  {
+   "name": "tgt_sphere_3",
+   "kind": "sphere",
+   "x": 7.03,
+   "y": 2.02,
+   "z": 0.25,
+   "sx": 0.5,
+   "sy": 0.5,
+   "h": 0.5,
+   "reward": 50
+  },
+  {
+   "name": "tgt_cube_4",
+   "kind": "cube",
+   "x": 6.91,
+   "y": 4.14,
+   "z": 0.2,
+   "sx": 0.4,
+   "sy": 0.4,
+   "h": 0.4,
+   "reward": 10
+  }
+ ]
+}

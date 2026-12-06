@@ -5,13 +5,14 @@ This file records what was verified at the level of code and simulation. All of 
 
 ## Unit tests
 
-Run on 2026-12-05: `python3 -m pytest src -q --ignore=src/external` → **29 passed**.
+Run on 2026-12-06: `python3 -m pytest src -q --ignore=src/external` → **35 passed**.
 
 | Test file | Covers |
 |---|---|
 | `uarc_core/test/test_mission_logic.py` | Mission state machine |
 | `uarc_core/test/test_mode_logic.py` | Control modes and command priority |
 | `uarc_core/test/test_explore_logic.py` | Adaptive exploration: survey points, investigate targets |
+| `uarc_perception/test/test_track_logic.py` | One target per object: duplicate tracks of two classes, or of one class |
 | `uarc_hardware/test/test_capabilities.py` | Capability model and goal validation |
 | `uarc_navigation/test/test_geometry.py` | Frames and waypoint geometry |
 | `uarc_rover/test/test_diff_drive.py` | Differential-drive control |
@@ -32,7 +33,7 @@ Run on 2026-12-05: `python3 -m pytest src -q --ignore=src/external` → **29 pas
 ## Not verified
 
 - No hardware: no claim about real sensors, flight safety or battery life.
-- Same-class duplicates are not handled: in the seed 7 adaptive run the cube was confirmed twice about 0.7 m apart, so the mission counted 60 points where 50 exist. `merge_m` merges different classes only.
-- The adaptive exploration mode has single runs only, no benchmark.
-- The four-camera rig confirms about one false target per world; the cause has not been analysed.
-- The embedded resource profiles were measured before the `merge_m` change and have not been repeated.
+- The Control Center's four-camera view was tested with synthetic frames only, not on a running 4-camera simulation.
+- The adaptive benchmark is one run per world.
+- The threshold of 20 detections per camera for the 360-degree rig was chosen after seeing false targets on the same test worlds; it has no independent test. One false target remains in one of ten worlds.
+- The rover value bench was not repeated after the same-class rule (`dup_m`); applied offline to the saved runs, the rule leaves every rover run's target list unchanged.

@@ -41,7 +41,7 @@ The options are chosen before **Start**; changing one needs **Stop all** and a n
 | Cameras (rover) | 1 front · 4 = 360° | Four cameras map better and cost about twice the compute |
 | Camera (drone) | downward + rover arena · front + red target · none | Downward is the one for value missions |
 
-The **Camera** card shows the live image with green detection boxes. With the downward drone camera the image is plain grey until the drone has taken off, because the camera is looking at the ground from a few centimetres.
+The **Camera** card shows the live image with green detection boxes. With the 360° rig it shows the four cameras together (front, back, left, right). With the downward drone camera the image is plain grey until the drone has taken off, because the camera is looking at the ground from a few centimetres.
 
 ## Scenarios and the value mission
 
@@ -114,6 +114,7 @@ source /opt/ros/jazzy/setup.bash && source ~/uarc_ws/install/setup.bash
 | Detection: dataset, training, evaluation | `bash scripts/run_trials.sh scene-all` |
 | Localization | `bash scripts/run_trials.sh rover-mission-slam` · `rover-mission-wheel` |
 | Rover value bench | `bash scripts/run_trials.sh value-bench` |
+| Adaptive exploration bench | `bash scripts/run_trials.sh adaptive-bench` |
 | Drone value bench | `bash scripts/run_trials.sh aerial-dataset` · `aerial-train` · `drone-value-bench` |
 | 360° rig | `bash scripts/run_cam360.sh` |
 | Embedded profiles | `bash scripts/run_embedded.sh "desktop jetson pi pi_tuned" "201 202 203"` |

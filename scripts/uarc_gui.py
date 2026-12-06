@@ -56,6 +56,28 @@ BROWSER_TIMEOUT_S = 0.5   # stop teleop heartbeat if the page stops talking (tab
 
 
 # --------------------------------------------------------------------------- ROS side
+CAM360 = ('/cam360/left/image_raw', '/cam360/back/image_raw', '/cam360/right/image_raw')
+
+
+def _img_bgr(m):
+    """sensor_msgs/Image -> BGR array."""
+    buf = np.frombuffer(m.data, np.uint8)
+    ch = 4 if m.encoding in ('rgba8', 'bgra8') else (1 if m.encoding in ('mono8', '8UC1') else 3)
+    img = buf.reshape(m.height, m.step // 1)[:, :m.width * ch].reshape(m.height, m.width, ch)
+    code = {'rgb8': cv2.COLOR_RGB2BGR, 'rgba8': cv2.COLOR_RGBA2BGR, 'bgra8': cv2.COLOR_BGRA2BGR,
+            'mono8': cv2.COLOR_GRAY2BGR, '8UC1': cv2.COLOR_GRAY2BGR}.get(m.encoding)
+    return cv2.cvtColor(img, code) if code is not None else img.copy()
+
+
+def _draw_boxes(bgr, boxes, sc):
+    for b in boxes:
+        x, y, w, h = [int(v * sc) for v in b[1:5]]
+        cv2.rectangle(bgr, (x, y), (x + w, y + h), (60, 220, 90), 2)
+        val = {'cube': 10, 'cylinder': 20, 'sphere': 50}.get(b[0])
+        cv2.putText(bgr, f'{b[0]}{" " + str(val) + "pt" if val else ""} {b[5]:.2f}', (x, max(14, y - 6)), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.5, (60, 220, 90), 1, cv2.LINE_AA)
+
+
 class GuiNode(Node):
     def __init__(self):
         super().__init__('uarc_gui')
@@ -75,7 +97,8 @@ class GuiNode(Node):
         self.create_subscription(String, '/uarc/mission_status', self._on_mission, LATCHED)
         self.create_subscription(DetectionArray, '/uarc/detections', self._on_det, 10)
         self.img, self.img_seq, self.img_topic = None, 0, ''
-        for topic in ('/camera/image_raw', '/drone/camera/image_raw'):
+        self.imgs, self.dets = {}, {}     # topic -> (image, time); image frame_id -> (boxes, time)
+        for topic in ('/camera/image_raw', '/drone/camera/image_raw') + CAM360:
             self.create_subscription(Image, topic, lambda m, t=topic: self._on_img(t, m),
                                      qos_profile_sensor_data)
         self.targets, self.vm = [], None
@@ -93,7 +116,9 @@ class GuiNode(Node):
 
     def _on_img(self, topic, m):
         with self.lock:
-            self.img, self.img_topic, self.img_t = m, topic, time.time()
+            self.imgs[topic] = (m, time.time())
+            if topic not in CAM360:       # the rig's side and back cameras only appear in the mosaic
+                self.img, self.img_topic, self.img_t = m, topic, time.time()
             self.img_seq += 1
 
     def frame_jpeg(self):
@@ -105,20 +130,30 @@ class GuiNode(Node):
             bgr = np.full((360, 640, 3), 22, np.uint8)
             cv2.putText(bgr, 'no camera image', (205, 185), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (140, 150, 160), 2)
             return -1, cv2.imencode('.jpg', bgr)[1].tobytes()
-        buf = np.frombuffer(m.data, np.uint8)
-        ch = 4 if m.encoding in ('rgba8', 'bgra8') else (1 if m.encoding in ('mono8', '8UC1') else 3)
-        img = buf.reshape(m.height, m.step // 1)[:, :m.width * ch].reshape(m.height, m.width, ch)
-        code = {'rgb8': cv2.COLOR_RGB2BGR, 'rgba8': cv2.COLOR_RGBA2BGR, 'bgra8': cv2.COLOR_BGRA2BGR,
-                'mono8': cv2.COLOR_GRAY2BGR, '8UC1': cv2.COLOR_GRAY2BGR}.get(m.encoding)
-        bgr = cv2.cvtColor(img, code) if code is not None else img.copy()
+        now = time.time()
+        with self.lock:
+            imgs, dets = dict(self.imgs), dict(self.dets)
+        if any(t in imgs and now - imgs[t][1] < 2.0 for t in CAM360):
+            # 360-degree rig: the four cameras as one picture, each with its own detections
+            tiles = []
+            for name, topic in (('FRONT', '/camera/image_raw'), ('BACK', CAM360[1]), ('LEFT', CAM360[0]), ('RIGHT', CAM360[2])):
+                e = imgs.get(topic)
+                if e and now - e[1] < 2.0:
+                    t = _img_bgr(e[0])
+                    b = dets.get(e[0].header.frame_id)
+                    if b and now - b[1] < 0.6:
+                        _draw_boxes(t, b[0], t.shape[1] / 640.0 if t.shape[1] > 640 else 1.0)
+                    t = cv2.resize(t, (320, 240))
+                else:
+                    t = np.full((240, 320, 3), 22, np.uint8)
+                cv2.rectangle(t, (0, 0), (319, 239), (40, 46, 54), 1)
+                cv2.putText(t, name, (8, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+                tiles.append(t)
+            bgr = np.vstack([np.hstack(tiles[0:2]), np.hstack(tiles[2:4])])
+            return seq, cv2.imencode('.jpg', bgr, [cv2.IMWRITE_JPEG_QUALITY, 75])[1].tobytes()
+        bgr = _img_bgr(m)
         if det and time.time() - det['t'] < 0.6:
-            sc = bgr.shape[1] / 640.0 if bgr.shape[1] > 640 else 1.0   # perception works at <= 640 px
-            for b in det.get('boxes', []):
-                x, y, w, h = [int(v * sc) for v in b[1:5]]
-                cv2.rectangle(bgr, (x, y), (x + w, y + h), (60, 220, 90), 2)
-                val = {'cube': 10, 'cylinder': 20, 'sphere': 50}.get(b[0])
-                cv2.putText(bgr, f'{b[0]}{" " + str(val) + "pt" if val else ""} {b[5]:.2f}', (x, max(14, y - 6)), cv2.FONT_HERSHEY_SIMPLEX,
-                            0.5, (60, 220, 90), 1, cv2.LINE_AA)
+            _draw_boxes(bgr, det.get('boxes', []), bgr.shape[1] / 640.0 if bgr.shape[1] > 640 else 1.0)   # perception works at <= 640 px
         return seq, cv2.imencode('.jpg', bgr, [cv2.IMWRITE_JPEG_QUALITY, 75])[1].tobytes()
 
     def _on_targets(self, m):
@@ -200,6 +235,7 @@ class GuiNode(Node):
                                    'bearing_deg': round(math.degrees(x.bearing), 1)} for x in d.detections],
                         'boxes': [(x.label, x.x, x.y, x.width, x.height, x.confidence) for x in d.detections],
                         't': now}
+            self.dets[d.header.frame_id] = (self.det['boxes'], now)   # per camera (360-degree rig)
 
     # teleop ----------------------------------------------------------------
     def set_velocity(self, v):
@@ -739,7 +775,7 @@ button.b:disabled{opacity:.6;cursor:wait}
  <section class="card c6"><h2>Camera <span class="hint" id="camHint"></span></h2>
   <div style="background:#0d1117;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:4/3">
    <img id="cam" src="/api/camera.jpg" style="width:100%;height:100%;object-fit:contain;display:block" alt="camera"></div>
-  <div class="hint" style="margin-top:6px">Live robot camera. Green boxes are the perception detections.</div></section>
+  <div class="hint" style="margin-top:6px">Live robot camera. Green boxes are the perception detections. With the 360-degree rig the four cameras are shown together.</div></section>
  <section class="card c6"><h2>Map (top view) <button class="b" style="float:right;padding:3px 9px;font-size:12px" onclick="trail=[]">clear trail</button><span class="seg" id="mview" style="float:right;margin-right:8px"><button data-v="truth">Truth</button><button data-v="robot">Robot's map</button><button class="on" data-v="both">Both</button></span><button class="b" style="float:right;padding:3px 9px;font-size:12px;margin-right:8px" onclick="post('/api/robotmap/reset')">reset map</button></h2>
   <canvas id="map" style="width:100%;aspect-ratio:4/3;background:#0d1117;border:1px solid var(--line);border-radius:8px;display:block"></canvas>
   <div class="legend"><span><i style="background:#e5484d"></i>real target (number = its value)</span><span><i style="background:#f2c14e"></i>target confirmed by the robot</span><span><i style="background:#3fb950"></i>collected</span>

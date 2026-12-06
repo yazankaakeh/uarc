@@ -2,11 +2,11 @@
 
 **Yazan Kaakeh** · Graduate School, Bahçeşehir University (BAU), Istanbul, Türkiye · ARI5007 Embedded AI, Fall 2026–2027 · Instructor: Asst. Prof. Suzan Ureten
 
-Version of 2026-12-06 (value benchmarks repeated on 2026-12-05).
+Version of 2026-12-06 (benchmarks repeated on 2026-12-05 and 2026-12-06).
 
 ## Abstract
 
-Robot software is usually rewritten for each vehicle, even when the task is the same. This paper presents UARC (Universal AI Robotic Controller), a ROS 2 architecture in which one AI core drives both a differential-drive rover and a PX4 quadrotor. Perception, target mapping, value-aware mission planning and supervisory control are shared; only a thin adapter per vehicle differs. In Gazebo Harmonic with PX4 software-in-the-loop, 80.4% of the student-authored code the rover runs is shared, and 89.4% of the drone's. The abstraction adds under 1 ms of middleware latency. All 52 demonstration missions succeeded, and no safety violation occurred in more than 85 supervisory-control trials; an emergency stop takes effect in 285 ms on both vehicles. A YOLO11n detector trained only on automatically labelled simulator images reaches precision 0.944 and recall 0.979 on unseen worlds. The same value-aware planner collects more reward than a greedy baseline on both platforms: 87 against 71 points on the rover, and 78 against 60 on the drone. Under a CPU-only, Raspberry-Pi-class resource limit the detector becomes the bottleneck, while the safety layer is unaffected. All results are from simulation.
+Robot software is usually rewritten for each vehicle, even when the task is the same. This paper presents UARC (Universal AI Robotic Controller), a ROS 2 architecture in which one AI core drives both a differential-drive rover and a PX4 quadrotor. Perception, target mapping, value-aware mission planning and supervisory control are shared; only a thin adapter per vehicle differs. In Gazebo Harmonic with PX4 software-in-the-loop, 80.4% of the student-authored code the rover runs is shared, and 89.4% of the drone's. The abstraction adds under 1 ms of middleware latency. All 52 demonstration missions succeeded, and no safety violation occurred in more than 85 supervisory-control trials; an emergency stop takes effect in 285 ms on both vehicles. A YOLO11n detector trained only on automatically labelled simulator images reaches precision 0.944 and recall 0.979 on unseen worlds. The same value-aware planner collects more reward than a greedy baseline on both platforms: 87 against 71 points on the rover, and 84 against 63 on the drone. Under a CPU-only, Raspberry-Pi-class resource limit the detector becomes the bottleneck, while the safety layer is unaffected. All results are from simulation.
 
 **Keywords:** embedded AI, ROS 2, PX4, software reuse, supervisory control, YOLO, orienteering, simulation.
 
@@ -63,7 +63,7 @@ flowchart TB
 
 **Perception.** One node per camera runs a detector: a colour baseline, or YOLO11n fine-tuned from COCO weights. Training needs no hand labels. In simulation the pose of every object and of the camera is known, so each target's surface points are projected through a pinhole model to give its image box. Frames in which a target is cut by the image border or hidden behind an obstacle are skipped or masked. Three sets were produced this way: 1,358 rover images, 502 aerial images, and a 360° rig set.
 
-**Target mapping.** Detections become world positions. The rover fuses each camera bearing with the 2D lidar range along that bearing. The drone has no lidar, so it intersects the pixel ray with the ground plane using its altitude. A target is published only after 15–20 observations from at least two viewpoints, which suppresses false positives. Two confirmed tracks of different classes within 0.4 m are merged into the one seen more often.
+**Target mapping.** Detections become world positions. The rover fuses each camera bearing with the 2D lidar range along that bearing. The drone has no lidar, so it intersects the pixel ray with the ground plane using its altitude. A target is published only after 15–20 observations from at least two viewpoints, which suppresses false positives. Two confirmed tracks at one place are one object, and the one seen more often is kept: within 0.4 m for different classes, within 0.7 m for the same class.
 
 **Value-aware planning.** Each target carries a reward: cube 10, cylinder 20, sphere 50. Within a time budget the planner chooses which targets to visit and in what order. This is an orienteering problem, solved exactly by searching all visiting orders of up to seven targets; planning takes under 1 ms. A greedy nearest-first planner is the baseline.
 
@@ -127,22 +127,22 @@ The same planner beats the greedy baseline on both platforms, on the same ten un
 | Platform (budget) | Value-aware | Nearest-first | Win / loss / tie | Targets found | False targets | Location error |
 | --- | --- | --- | --- | --- | --- | --- |
 | Rover (150 s) | 87 | 71 | 5 / 1 / 4 | 3.8 of 4 | 0 | 14 cm |
-| Drone (75 s) | 78 | 60 | 6 / 0 / 4 | 3.6 of 4 | 0 | 14 cm |
+| Drone (75 s) | 84 | 63 | 7 / 0 / 3 | 3.6 of 4 | 0 | 14 cm |
 
-On the drone the budget leaves room for only two targets after exploring, so the choice of which two matters; the value-aware planner won 6 of the 10 worlds there and lost none. The drone mission reused the rover's mapper, planner and mission code unchanged.
+On the drone the budget leaves room for only two targets after exploring, so the choice of which two matters; the value-aware planner won 7 of the 10 worlds there and lost none. The drone mission reused the rover's mapper, planner and mission code unchanged.
 
-In a first check of the adaptive mode (one random world, colour detector, SLAM, 180 s budget), the fixed procedure confirmed 1 of 3 targets. The adaptive procedure confirmed and collected 3 of 3 in 145 s with no false target. This is a single run, not a benchmark.
+In a first check of the adaptive mode (one random world, colour detector, SLAM, 180 s budget), the fixed procedure confirmed 1 of 3 targets. The adaptive procedure confirmed and collected 3 of 3 in 145 s with no false target. The adaptive mode was then benchmarked on the ten unseen worlds, with the same detector, planner and 150 s budget: it collected 106 of 112 points on average against 87 with the fixed survey points, found 4.0 of 4 targets, confirmed no false target, and did better in 7 worlds, worse in 1 and equal in 2 (one run per world).
 
 ### 6.5 Embedded resource profiles
 
 | Measure | Desktop | Jetson-class | Pi-class | Pi-class, tuned |
 | --- | --- | --- | --- | --- |
-| YOLO time per frame, P50 | 21 ms | 23 ms | 187 ms | 170 ms |
-| Image → detection, P50 | 44 ms | 44 ms | 724 ms | 232 ms |
-| E-STOP P50, violations | 240 ms, 0 | 231 ms, 0 | 240 ms, 0 | 340 ms, 0 |
-| Targets found (of 4, 3 worlds) | 4.0 | 4.0 | 1.3 | 2.0 |
+| YOLO time per frame, P50 | 27 ms | 27 ms | 190 ms | 177 ms |
+| Image → detection, P50 | 48 ms | 48 ms | 760 ms | 236 ms |
+| E-STOP P50, violations | 307 ms, 0 | 309 ms, 0 | 345 ms, 0 | 317 ms, 0 |
+| Targets found (of 4, 3 worlds) | 4.0 | 3.7 | 1.7 | 2.0 |
 
-Under the Pi-class limit, images queued while the CPU was busy, so each detection was 0.7 s old and was placed at the wrong bearing on the turning rover. Processing only the newest frame and turning more slowly cut that latency threefold. Half the targets were still missed. The safety layer kept working in every profile, because it does not wait for the AI.
+Under the Pi-class limit, images queued while the CPU was busy, so each detection was about 0.8 s old and was placed at the wrong bearing on the turning rover. Processing only the newest frame and turning more slowly cut that latency threefold. Half the targets were still missed. The safety layer kept working in every profile, because it does not wait for the AI.
 
 ## 7 Discussion and limitations
 
@@ -159,9 +159,9 @@ Under the Pi-class limit, images queued while the CPU was busy, so each detectio
 - Value missions navigate on ground truth by default, which isolates perception and planning from localisation error.
 - Samples are small: 10 worlds per planner and 3 per resource profile.
 - The resource profiles approximate the boards with cgroup limits; they are not the boards.
-- Exact search is limited to seven targets, and the adaptive mode has not yet been benchmarked.
+- Exact search is limited to seven targets, and the adaptive benchmark is one run per world.
 
-**Future work.** Benchmarking adaptive against fixed exploration; receding-horizon replanning for larger target sets; hardware deployment, first the rover with a Jetson-class computer and then a Holybro X500 with a Pixhawk; and rover and drone working together, the drone exploring from above and the rover collecting.
+**Future work.** Receding-horizon replanning for larger target sets; hardware deployment, first the rover with a Jetson-class computer and then a Holybro X500 with a Pixhawk; and rover and drone working together, the drone exploring from above and the rover collecting.
 
 ## 8 Conclusion
 

@@ -55,6 +55,7 @@ def generate_launch_description():
     target_mapper = Node(package='uarc_perception', executable='target_mapper', prefix=LaunchConfiguration('node_prefix'), parameters=[use_sim_time, {
         'camera_offset': ParameterValue(PythonExpression(["0.18 if '", LaunchConfiguration('cameras'),
                                                          "' == '4' else 0.29"]), value_type=float),
+        'min_hits': ParameterValue(PythonExpression(["80 if '", LaunchConfiguration('cameras'), "' == '4' else 20"]), value_type=int),  # 20 per camera
         'image_width': ParameterValue(PythonExpression(["320 if '", LaunchConfiguration('cameras'), "' == '4' else 640"]), value_type=int),
         'hfov': ParameterValue(PythonExpression(["1.5708 if '", LaunchConfiguration('cameras'), "' == '4' else 1.047"]), value_type=float)}])
     lidar_mapper = Node(package='uarc_perception', executable='lidar_mapper', prefix=LaunchConfiguration('node_prefix'), parameters=[use_sim_time])

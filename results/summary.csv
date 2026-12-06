@@ -13,38 +13,38 @@ Perception [yolo@cuda:0/320] ai_yolo_gpu320_20261118_103548,detector processing,
 Perception [yolo@cuda:0/320] ai_yolo_gpu320_20261118_103548,image -> detection age (sim clock),ms,300,51.14666666666667,44.0,100.0,20.0,216.0,perception/ai_yolo_gpu320_20261118_103548.csv
 Perception [yolo@cuda:0/640] ai_yolo_gpu640_20261118_103548,detector processing,ms,300,38.00247666666667,45.0905,55.889,10.424,71.645,perception/ai_yolo_gpu640_20261118_103548.csv
 Perception [yolo@cuda:0/640] ai_yolo_gpu640_20261118_103548,image -> detection age (sim clock),ms,300,64.05333333333333,68.0,88.0,24.0,104.0,perception/ai_yolo_gpu640_20261118_103548.csv
-Perception [yolo@cuda:0/320] emb_desktop,detector processing,ms,300,28.993236666666665,26.7845,49.007,9.778,261.873,perception/emb_desktop.csv
-Perception [yolo@cuda:0/320] emb_desktop,image -> detection age (sim clock),ms,300,49.74666666666667,48.0,72.0,20.0,284.0,perception/emb_desktop.csv
-Perception [yolo@cuda:0/320] emb_desktop_s201,detector processing,ms,771,24.18901037613489,21.107,39.399,7.672,241.049,perception/emb_desktop_s201.csv
-Perception [yolo@cuda:0/320] emb_desktop_s201,image -> detection age (sim clock),ms,771,44.311284046692606,44.0,64.0,16.0,260.0,perception/emb_desktop_s201.csv
-Perception [yolo@cuda:0/320] emb_desktop_s202,detector processing,ms,867,24.464017301038062,19.581,46.494,7.391,325.484,perception/emb_desktop_s202.csv
-Perception [yolo@cuda:0/320] emb_desktop_s202,image -> detection age (sim clock),ms,867,51.18339100346021,44.0,84.0,16.0,340.0,perception/emb_desktop_s202.csv
-Perception [yolo@cuda:0/320] emb_desktop_s203,detector processing,ms,751,25.499636484687084,20.512,48.416,10.45,305.831,perception/emb_desktop_s203.csv
-Perception [yolo@cuda:0/320] emb_desktop_s203,image -> detection age (sim clock),ms,751,46.56191744340879,40.0,80.0,20.0,336.0,perception/emb_desktop_s203.csv
-Perception [yolo@cuda:0/320] emb_jetson,detector processing,ms,300,21.62574,17.698,39.67,8.247,184.697,perception/emb_jetson.csv
-Perception [yolo@cuda:0/320] emb_jetson,image -> detection age (sim clock),ms,300,-250.25333333333333,32.0,64.0,-21936.0,200.0,perception/emb_jetson.csv
-Perception [yolo@cuda:0/320] emb_jetson_s201,detector processing,ms,824,26.362436893203885,21.8215,49.476,9.215,238.891,perception/emb_jetson_s201.csv
-Perception [yolo@cuda:0/320] emb_jetson_s201,image -> detection age (sim clock),ms,824,47.57281553398058,40.0,76.0,20.0,644.0,perception/emb_jetson_s201.csv
-Perception [yolo@cuda:0/320] emb_jetson_s202,detector processing,ms,776,29.073596649484536,27.2145,49.361,9.703,213.506,perception/emb_jetson_s202.csv
-Perception [yolo@cuda:0/320] emb_jetson_s202,image -> detection age (sim clock),ms,776,47.628865979381445,44.0,68.0,24.0,224.0,perception/emb_jetson_s202.csv
-Perception [yolo@cuda:0/320] emb_jetson_s203,detector processing,ms,751,23.01946338215712,19.851,37.292,8.894,260.622,perception/emb_jetson_s203.csv
-Perception [yolo@cuda:0/320] emb_jetson_s203,image -> detection age (sim clock),ms,751,51.36617842876165,44.0,72.0,16.0,768.0,perception/emb_jetson_s203.csv
-Perception [yolo@cpu/320] emb_pi,detector processing,ms,300,165.46199333333334,168.176,226.485,44.393,292.798,perception/emb_pi.csv
-Perception [yolo@cpu/320] emb_pi,image -> detection age (sim clock),ms,300,666.04,670.0,892.0,52.0,1092.0,perception/emb_pi.csv
-Perception [yolo@cpu/320] emb_pi_s201,detector processing,ms,548,190.1807901459854,187.00150000000002,287.362,99.741,416.206,perception/emb_pi_s201.csv
-Perception [yolo@cpu/320] emb_pi_s201,image -> detection age (sim clock),ms,548,772.5182481751825,758.0,1076.0,416.0,1648.0,perception/emb_pi_s201.csv
-Perception [yolo@cpu/320] emb_pi_s202,detector processing,ms,483,180.37074120082815,184.026,285.133,55.728,400.77,perception/emb_pi_s202.csv
-Perception [yolo@cpu/320] emb_pi_s202,image -> detection age (sim clock),ms,483,567.527950310559,712.0,976.0,-17268.0,1196.0,perception/emb_pi_s202.csv
-Perception [yolo@cpu/320] emb_pi_s203,detector processing,ms,594,198.31029966329967,197.055,284.876,50.586,389.974,perception/emb_pi_s203.csv
-Perception [yolo@cpu/320] emb_pi_s203,image -> detection age (sim clock),ms,594,763.6767676767677,776.0,1088.0,60.0,1616.0,perception/emb_pi_s203.csv
-Perception [yolo@cpu/320] emb_pi_tuned,detector processing,ms,300,153.65752333333333,155.522,209.424,45.725,329.993,perception/emb_pi_tuned.csv
-Perception [yolo@cpu/320] emb_pi_tuned,image -> detection age (sim clock),ms,300,212.84,220.0,320.0,52.0,420.0,perception/emb_pi_tuned.csv
-Perception [yolo@cpu/320] emb_pi_tuned_s201,detector processing,ms,648,172.70046450617284,174.8545,245.787,86.48,353.298,perception/emb_pi_tuned_s201.csv
-Perception [yolo@cpu/320] emb_pi_tuned_s201,image -> detection age (sim clock),ms,648,247.4506172839506,236.0,364.0,108.0,496.0,perception/emb_pi_tuned_s201.csv
-Perception [yolo@cpu/320] emb_pi_tuned_s202,detector processing,ms,643,163.3372628304821,165.909,207.765,79.228,306.637,perception/emb_pi_tuned_s202.csv
-Perception [yolo@cpu/320] emb_pi_tuned_s202,image -> detection age (sim clock),ms,643,231.1601866251944,224.0,332.0,92.0,496.0,perception/emb_pi_tuned_s202.csv
-Perception [yolo@cpu/320] emb_pi_tuned_s203,detector processing,ms,540,174.87710185185185,176.1135,263.163,87.681,394.636,perception/emb_pi_tuned_s203.csv
-Perception [yolo@cpu/320] emb_pi_tuned_s203,image -> detection age (sim clock),ms,540,92.74814814814815,240.0,376.0,-17268.0,504.0,perception/emb_pi_tuned_s203.csv
+Perception [yolo@cuda:0/320] emb_desktop,detector processing,ms,600,28.69326333333333,27.491,40.047,9.778,261.873,perception/emb_desktop.csv
+Perception [yolo@cuda:0/320] emb_desktop,image -> detection age (sim clock),ms,600,52.22666666666667,52.0,68.0,20.0,284.0,perception/emb_desktop.csv
+Perception [yolo@cuda:0/320] emb_desktop_s201,detector processing,ms,1423,26.038840477863666,26.678,35.672,7.672,241.049,perception/emb_desktop_s201.csv
+Perception [yolo@cuda:0/320] emb_desktop_s201,image -> detection age (sim clock),ms,1423,-80.6661981728742,48.0,64.0,-17536.0,368.0,perception/emb_desktop_s201.csv
+Perception [yolo@cuda:0/320] emb_desktop_s202,detector processing,ms,1553,26.24366645202833,26.014,37.165,7.391,325.484,perception/emb_desktop_s202.csv
+Perception [yolo@cuda:0/320] emb_desktop_s202,image -> detection age (sim clock),ms,1553,52.03605924018029,52.0,68.0,16.0,340.0,perception/emb_desktop_s202.csv
+Perception [yolo@cuda:0/320] emb_desktop_s203,detector processing,ms,1360,26.891761029411764,26.467,37.617,10.45,305.831,perception/emb_desktop_s203.csv
+Perception [yolo@cuda:0/320] emb_desktop_s203,image -> detection age (sim clock),ms,1360,49.641176470588235,48.0,64.0,20.0,336.0,perception/emb_desktop_s203.csv
+Perception [yolo@cuda:0/320] emb_jetson,detector processing,ms,600,24.758654999999997,25.6575,36.1,8.247,184.697,perception/emb_jetson.csv
+Perception [yolo@cuda:0/320] emb_jetson,image -> detection age (sim clock),ms,600,-98.84666666666666,48.0,64.0,-21936.0,200.0,perception/emb_jetson.csv
+Perception [yolo@cuda:0/320] emb_jetson_s201,detector processing,ms,1460,27.218161643835618,26.6325,40.948,9.215,238.891,perception/emb_jetson_s201.csv
+Perception [yolo@cuda:0/320] emb_jetson_s201,image -> detection age (sim clock),ms,1460,50.202739726027396,48.0,68.0,20.0,644.0,perception/emb_jetson_s201.csv
+Perception [yolo@cuda:0/320] emb_jetson_s202,detector processing,ms,1365,28.77188498168498,27.427,40.952,9.703,213.506,perception/emb_jetson_s202.csv
+Perception [yolo@cuda:0/320] emb_jetson_s202,image -> detection age (sim clock),ms,1365,50.7047619047619,52.0,68.0,24.0,280.0,perception/emb_jetson_s202.csv
+Perception [yolo@cuda:0/320] emb_jetson_s203,detector processing,ms,1401,25.60953033547466,26.25,35.146,8.894,260.622,perception/emb_jetson_s203.csv
+Perception [yolo@cuda:0/320] emb_jetson_s203,image -> detection age (sim clock),ms,1401,-18.900785153461815,52.0,68.0,-14736.0,768.0,perception/emb_jetson_s203.csv
+Perception [yolo@cpu/320] emb_pi,detector processing,ms,600,178.24804500000002,178.5045,262.784,44.393,350.144,perception/emb_pi.csv
+Perception [yolo@cpu/320] emb_pi,image -> detection age (sim clock),ms,600,735.5133333333333,712.0,1076.0,52.0,1808.0,perception/emb_pi.csv
+Perception [yolo@cpu/320] emb_pi_s201,detector processing,ms,1095,188.95255799086758,189.022,281.798,83.816,416.206,perception/emb_pi_s201.csv
+Perception [yolo@cpu/320] emb_pi_s201,image -> detection age (sim clock),ms,1095,775.4082191780822,768.0,1092.0,96.0,1648.0,perception/emb_pi_s201.csv
+Perception [yolo@cpu/320] emb_pi_s202,detector processing,ms,950,185.85328,187.12599999999998,285.133,55.728,400.77,perception/emb_pi_s202.csv
+Perception [yolo@cpu/320] emb_pi_s202,image -> detection age (sim clock),ms,950,581.4821052631579,728.0,1024.0,-17336.0,1552.0,perception/emb_pi_s202.csv
+Perception [yolo@cpu/320] emb_pi_s203,detector processing,ms,1138,200.09292618629175,197.511,291.661,50.586,389.974,perception/emb_pi_s203.csv
+Perception [yolo@cpu/320] emb_pi_s203,image -> detection age (sim clock),ms,1138,777.6731107205624,788.0,1112.0,-14400.0,1616.0,perception/emb_pi_s203.csv
+Perception [yolo@cpu/320] emb_pi_tuned,detector processing,ms,600,168.02526166666667,168.36599999999999,265.991,45.725,376.358,perception/emb_pi_tuned.csv
+Perception [yolo@cpu/320] emb_pi_tuned,image -> detection age (sim clock),ms,600,235.89333333333335,232.0,368.0,52.0,536.0,perception/emb_pi_tuned.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s201,detector processing,ms,1221,177.2359565929566,178.8,269.28,80.17,373.731,perception/emb_pi_tuned_s201.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s201,image -> detection age (sim clock),ms,1221,192.05241605241605,240.0,380.0,-14668.0,624.0,perception/emb_pi_tuned_s201.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s202,detector processing,ms,1272,174.50561556603773,175.474,261.502,79.228,486.524,perception/emb_pi_tuned_s202.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s202,image -> detection age (sim clock),ms,1272,245.50314465408806,232.0,384.0,92.0,588.0,perception/emb_pi_tuned_s202.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s203,detector processing,ms,1019,181.27843768400393,181.444,281.417,87.681,394.636,perception/emb_pi_tuned_s203.csv
+Perception [yolo@cpu/320] emb_pi_tuned_s203,image -> detection age (sim clock),ms,1019,172.23552502453387,244.0,396.0,-17268.0,584.0,perception/emb_pi_tuned_s203.csv
 Perception [color] rover_20261117_215010,detector processing,ms,300,1.9203599999999998,1.8145,3.0,0.968,4.174,perception/rover_20261117_215010.csv
 Perception [color] rover_20261117_215010,image -> detection age (sim clock),ms,300,26.133333333333333,28.0,32.0,12.0,36.0,perception/rover_20261117_215010.csv
 Resources ai_yolo_cpu320_20261118_103548,cpu_total_pct,% (all cores=100*N),35,44.22857142857143,43.8,54.8,30.4,56.3,resources/ai_yolo_cpu320_20261118_103548.csv
@@ -217,22 +217,22 @@ Supervisory control [drone] drone_override_20261127_201108,request -> mode chang
 Supervisory control [drone] drone_override_20261127_201108,request -> command at adapter,ms,20,1.975,2.05,2.4,1.2,2.6,control/drone_override_20261127_201108.csv
 Supervisory control [drone] drone_override_20261127_201108,request -> vehicle response,ms,20,1068.79,1054.95,1154.2,1003.9,1154.7,control/drone_override_20261127_201108.csv
 Supervisory control [drone] drone_override_20261127_201108,violations (sum),count,20,0,nan,nan,0,0,control/drone_override_20261127_201108.csv
-Supervisory control [rover] emb_desktop_estop,request -> mode change seen,ms,10,4.39,3.15,11.9,2.1,11.9,control/emb_desktop_estop.csv
-Supervisory control [rover] emb_desktop_estop,request -> command at adapter,ms,10,3.5,3.1,8.5,1.6,8.5,control/emb_desktop_estop.csv
-Supervisory control [rover] emb_desktop_estop,request -> vehicle response,ms,10,284.09000000000003,292.7,381.9,168.2,381.9,control/emb_desktop_estop.csv
-Supervisory control [rover] emb_desktop_estop,violations (sum),count,10,0,nan,nan,0,0,control/emb_desktop_estop.csv
-Supervisory control [rover] emb_jetson_estop,request -> mode change seen,ms,10,2.3600000000000003,2.1,4.3,1.4,4.3,control/emb_jetson_estop.csv
-Supervisory control [rover] emb_jetson_estop,request -> command at adapter,ms,10,2.41,2.1,4.4,1.5,4.4,control/emb_jetson_estop.csv
-Supervisory control [rover] emb_jetson_estop,request -> vehicle response,ms,10,262.98,269.75,381.5,159.9,381.5,control/emb_jetson_estop.csv
-Supervisory control [rover] emb_jetson_estop,violations (sum),count,10,0,nan,nan,0,0,control/emb_jetson_estop.csv
-Supervisory control [rover] emb_pi_estop,request -> mode change seen,ms,10,3.9899999999999998,2.95,9.2,1.8,9.2,control/emb_pi_estop.csv
-Supervisory control [rover] emb_pi_estop,request -> command at adapter,ms,10,3.9799999999999995,3.05,9.4,1.6,9.4,control/emb_pi_estop.csv
-Supervisory control [rover] emb_pi_estop,request -> vehicle response,ms,10,312.24,274.2,689.3,132.2,689.3,control/emb_pi_estop.csv
-Supervisory control [rover] emb_pi_estop,violations (sum),count,10,0,nan,nan,0,0,control/emb_pi_estop.csv
-Supervisory control [rover] emb_pi_tuned_estop,request -> mode change seen,ms,10,4.84,4.25,12.9,1.8,12.9,control/emb_pi_tuned_estop.csv
-Supervisory control [rover] emb_pi_tuned_estop,request -> command at adapter,ms,10,4.779999999999999,3.9499999999999997,13.0,1.4,13.0,control/emb_pi_tuned_estop.csv
-Supervisory control [rover] emb_pi_tuned_estop,request -> vehicle response,ms,10,310.45,340.9,462.0,160.4,462.0,control/emb_pi_tuned_estop.csv
-Supervisory control [rover] emb_pi_tuned_estop,violations (sum),count,10,0,nan,nan,0,0,control/emb_pi_tuned_estop.csv
+Supervisory control [rover] emb_desktop_estop,request -> mode change seen,ms,20,4.215,3.15,9.3,1.5,11.9,control/emb_desktop_estop.csv
+Supervisory control [rover] emb_desktop_estop,request -> command at adapter,ms,20,3.7350000000000003,3.1,8.5,1.4,9.7,control/emb_desktop_estop.csv
+Supervisory control [rover] emb_desktop_estop,request -> vehicle response,ms,20,276.895,273.7,378.6,163.3,381.9,control/emb_desktop_estop.csv
+Supervisory control [rover] emb_desktop_estop,violations (sum),count,20,0,nan,nan,0,0,control/emb_desktop_estop.csv
+Supervisory control [rover] emb_jetson_estop,request -> mode change seen,ms,20,2.645,2.2,4.3,1.4,6.2,control/emb_jetson_estop.csv
+Supervisory control [rover] emb_jetson_estop,request -> command at adapter,ms,20,2.545,2.1,4.4,1.3,5.8,control/emb_jetson_estop.csv
+Supervisory control [rover] emb_jetson_estop,request -> vehicle response,ms,20,261.39,272.05,381.5,116.1,390.2,control/emb_jetson_estop.csv
+Supervisory control [rover] emb_jetson_estop,violations (sum),count,20,0,nan,nan,0,0,control/emb_jetson_estop.csv
+Supervisory control [rover] emb_pi_estop,request -> mode change seen,ms,20,5.9399999999999995,3.3,9.2,1.4,42.5,control/emb_pi_estop.csv
+Supervisory control [rover] emb_pi_estop,request -> command at adapter,ms,20,5.745,3.25,9.4,1.2,42.6,control/emb_pi_estop.csv
+Supervisory control [rover] emb_pi_estop,request -> vehicle response,ms,20,331.21999999999997,326.95,657.2,132.2,689.3,control/emb_pi_estop.csv
+Supervisory control [rover] emb_pi_estop,violations (sum),count,20,0,nan,nan,0,0,control/emb_pi_estop.csv
+Supervisory control [rover] emb_pi_tuned_estop,request -> mode change seen,ms,20,4.8549999999999995,4.9,10.3,1.4,12.9,control/emb_pi_tuned_estop.csv
+Supervisory control [rover] emb_pi_tuned_estop,request -> command at adapter,ms,20,4.735,4.199999999999999,8.1,1.4,13.0,control/emb_pi_tuned_estop.csv
+Supervisory control [rover] emb_pi_tuned_estop,request -> vehicle response,ms,20,290.96500000000003,312.35,456.2,147.1,462.0,control/emb_pi_tuned_estop.csv
+Supervisory control [rover] emb_pi_tuned_estop,violations (sum),count,20,0,nan,nan,0,0,control/emb_pi_tuned_estop.csv
 Supervisory control [rover] estop_20261118_005603,request -> mode change seen,ms,10,5.59,4.65,12.3,2.7,12.3,control/estop_20261118_005603.csv
 Supervisory control [rover] estop_20261118_005603,request -> command at adapter,ms,10,5.64,4.75,12.6,2.1,12.6,control/estop_20261118_005603.csv
 Supervisory control [rover] estop_20261118_005603,request -> vehicle response,ms,10,284.97,287.8,398.0,166.4,398.0,control/estop_20261118_005603.csv
@@ -283,18 +283,18 @@ Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,recall at 6-max m,rati
 "Localization [slam] (slam run, 10 missions)",position error,m,1176,0.08267057823129252,0.09834999999999999,0.1623,0.0,0.1785,localization
 "Localization [slam] (slam run, 10 missions)",heading error,deg,1176,0.4509200680272109,0.248,1.773,0.0,6.096,localization
 "Localization [slam] (slam run, 10 missions)",final error / distance travelled (per mission),%,10,2.098406776009614,2.1985242231239335,2.3990757102079647,1.581169246514008,2.3990757102079647,localization
-"Localization [slam] (value missions, ground-truth nav, 1 missions)",position error,m,636,0.16347704402515723,0.17049999999999998,0.303,0.0,0.3131,localization
-"Localization [slam] (value missions, ground-truth nav, 1 missions)",heading error,deg,636,2.1783694968553458,1.2545,7.581,0.0,14.551,localization
-"Localization [slam] (value missions, ground-truth nav, 1 missions)",final error / distance travelled (per mission),%,1,0.30301148711580256,0.30301148711580256,0.30301148711580256,0.30301148711580256,0.30301148711580256,localization
-"Localization [state] (value missions, ground-truth nav, 20 missions)",position error,m,19166,0.06860862986538661,0.0475,0.1988,0.0002,0.3943,localization
-"Localization [state] (value missions, ground-truth nav, 20 missions)",heading error,deg,19166,2.9426542836272565,2.429,6.13,0.0,11.432,localization
-"Localization [state] (value missions, ground-truth nav, 20 missions)",final error / distance travelled (per mission),%,20,0.17989377965352132,0.17624997608397808,0.29142330156778357,0.02536367027228646,0.49402681412697586,localization
+"Localization [slam] (value missions, ground-truth nav, 2 missions)",position error,m,1343,0.16562181682799704,0.1835,0.3044,0.0,0.3203,localization
+"Localization [slam] (value missions, ground-truth nav, 2 missions)",heading error,deg,1343,1.9797803425167533,1.085,7.501,0.0,16.798,localization
+"Localization [slam] (value missions, ground-truth nav, 2 missions)",final error / distance travelled (per mission),%,2,0.2976952814718401,0.2976952814718401,0.30301148711580256,0.2923790758278777,0.30301148711580256,localization
+"Localization [state] (value missions, ground-truth nav, 20 missions)",position error,m,28691,0.06911114286710118,0.0469,0.2035,0.0002,0.4717,localization
+"Localization [state] (value missions, ground-truth nav, 20 missions)",heading error,deg,28691,2.948296887525705,2.44,6.124,0.0,11.432,localization
+"Localization [state] (value missions, ground-truth nav, 20 missions)",final error / distance travelled (per mission),%,20,0.13841841842745958,0.11569576873814927,0.20569620253164556,0.04632762479829265,0.2966464100832771,localization
 "Localization [wheel] (slam run, 10 missions)",position error,m,1214,0.06181400329489291,0.0124,0.3373,0.0,0.8397,localization
 "Localization [wheel] (slam run, 10 missions)",heading error,deg,1214,1.382521416803954,0.4065,7.808,0.0,10.77,localization
 "Localization [wheel] (slam run, 10 missions)",final error / distance travelled (per mission),%,10,2.7982077167913806,2.0747043615920706,11.251507436687659,1.1316397228637414,11.251507436687659,localization
-"Localization [wheel] (value missions, ground-truth nav, 59 missions)",position error,m,68286,1.5457947954192661,0.3508,7.4827,0.0,11.8562,localization
-"Localization [wheel] (value missions, ground-truth nav, 59 missions)",heading error,deg,68286,29.351741367190932,7.343999999999999,124.77,0.0,179.959,localization
-"Localization [wheel] (value missions, ground-truth nav, 59 missions)",final error / distance travelled (per mission),%,59,14.641564041854993,10.610256690930983,48.17416333719981,0.2015625,50.268019011220545,localization
+"Localization [wheel] (value missions, ground-truth nav, 70 missions)",position error,m,89142,1.407728330080097,0.3428,7.0905,0.0,11.8562,localization
+"Localization [wheel] (value missions, ground-truth nav, 70 missions)",heading error,deg,89142,26.952533093266922,7.129,120.698,0.0,179.959,localization
+"Localization [wheel] (value missions, ground-truth nav, 70 missions)",final error / distance travelled (per mission),%,70,12.935926879182938,10.1697308199107,47.46482520500647,0.8572752548656163,50.81638794548816,localization
 "Localization [wheel] (wheel-odom run, 10 missions)",position error,m,1238,0.28568554119547657,0.11069999999999999,1.02,0.0,1.2237,localization
 "Localization [wheel] (wheel-odom run, 10 missions)",heading error,deg,1238,5.918411147011309,6.2225,15.149,0.0,16.544,localization
 "Localization [wheel] (wheel-odom run, 10 missions)",final error / distance travelled (per mission),%,10,10.214131683946347,13.338789825442898,15.495757882740282,0.16873187450566834,15.495757882740282,localization

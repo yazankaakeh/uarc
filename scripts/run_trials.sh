@@ -139,20 +139,26 @@ scene_eval() {   # $1 = color|yolo : detection on unseen random worlds
 
 SEEDS_VALUE="201 202 203 204 205 206 207 208 209 210"   # unseen worlds
 value_run() {   # $1 seed  $2 planner  $3 cameras(1|4) : one value mission on a fresh simulation
-  local seed=$1 pl=$2 cams=$3 tag="vm_${2}_c${3}_s${1}"
+  local seed=$1 pl=$2 cams=$3 pre=vm; [ "${ADAPT:-false}" == true ] && pre=va
+  local tag="${pre}_${2}_c${3}_s${1}"
   start_sim rover headless:=true backend:=yolo yolo_weights:=$HOME/uarc_ws/models/shapes_yolo11n.pt cameras:=$cams
   if ! wait_state 90; then echo "[trials]   sim did not come up ($tag)"; stop_sim; return; fi
   sleep 8
   python3 -m uarc_simulation.scenario random --seed "$seed" --obstacles 4 --targets 4 > /dev/null
   cp ~/uarc_ws/log/scenario.json ~/uarc_ws/results/value_mission/${tag}_scenario.json
   ros2 run uarc_benchmarks localization_error --ros-args -p tag:="$tag" -p max_s:=400.0 -p stop_on_mission:=false > "$LOGD/loc_$tag.log" 2>&1 & E=$!
-  timeout 300 ros2 run uarc_core value_mission --ros-args -p planner:=$pl -p budget_s:=150.0 -p tag:="$tag" 2>&1 | grep 'done:' 
+  timeout 300 ros2 run uarc_core value_mission --ros-args -p planner:=$pl -p budget_s:=150.0 -p adaptive:=${ADAPT:-false} -p tag:="$tag" 2>&1 | grep 'done:' 
   kill $E 2>/dev/null; sleep 1
   stop_sim
 }
 value_bench() {  # value vs nearest on the same unseen worlds (1 camera)
   mkdir -p ~/uarc_ws/results/value_mission
   for sd in $SEEDS_VALUE; do for pl in value expected nearest; do echo "[trials] value bench seed $sd $pl"; value_run $sd $pl 1; done; done
+  python3 "$S/score_value.py"
+}
+adaptive_bench() {  # adaptive exploration on the same unseen worlds; compare va_value_c1 with vm_value_c1
+  mkdir -p ~/uarc_ws/results/value_mission
+  for sd in $SEEDS_VALUE; do echo "[trials] adaptive bench seed $sd"; ADAPT=true value_run $sd value 1; done
   python3 "$S/score_value.py"
 }
 camera_bench() { # 4 cameras (360 deg) vs the 1-camera value runs above
@@ -213,6 +219,7 @@ case "$KIND" in
   dataset) dataset ;;
   scene-dataset) scene_dataset ;;
   value-bench) value_bench ;;
+  adaptive-bench) adaptive_bench ;;
   camera-bench) camera_bench ;;
   scene-train) scene_train ;;
   scene-eval) scene_eval color; scene_eval yolo ;;

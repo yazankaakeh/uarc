@@ -113,9 +113,10 @@ are measured against Gazebo ground truth on fixed world seeds.
 | Shape detection (train seeds 1–10, test 101–105) | `bash scripts/run_trials.sh scene-all` | YOLO11n: precision 0.944, recall 0.979, shape accuracy 98.1%; colour baseline 0.930 / 0.966 |
 | Localisation | `bash scripts/run_trials.sh rover-mission-slam`, `rover-mission-wheel` | SLAM 8.3 cm mean error (2.1% of distance); wheel odometry 29 cm (10.2%); 10 of 10 missions each |
 | Rover value bench (seeds 201–210, 150 s) | `bash scripts/run_trials.sh value-bench` | value 87, expected 83, nearest 71 of 112 points (repeated 2026-12-05 after `merge_m`; first run 85 / 85 / 72) |
-| Drone value bench (seeds 201–210, 75 s) | `bash scripts/run_trials.sh aerial-dataset`, `aerial-train`, `drone-value-bench` | value 78, nearest 60 of 112 (repeated 2026-12-05; first run 80 / 57); aerial model mAP50 0.995 |
-| 360-degree rig | `bash scripts/run_cam360.sh` | detector mAP50 0.992; reward 82 vs 87 with one camera; targets found 4.0 vs 3.8; 1.0 false target per world vs 0; location error 8 vs 14 cm; robot-node CPU 187% vs 83% of one core |
-| Embedded resource profiles | `bash scripts/run_embedded.sh "desktop jetson pi pi_tuned" "201 202 203"` | targets found 4.0 / 4.0 / 1.3 / 2.0 of 4; 0 safety violations in every profile |
+| Adaptive exploration (seeds 201–210, 150 s) | `bash scripts/run_trials.sh adaptive-bench` | adaptive 106 vs fixed 87 of 112 points; targets found 4.0 vs 3.8; no false target; W/L/T 7/1/2; one run per world |
+| Drone value bench (seeds 201–210, 75 s) | `bash scripts/run_trials.sh aerial-dataset`, `aerial-train`, `drone-value-bench` | value 84, nearest 63 of 112, W/L/T 7/0/3 (repeated 2026-12-06 after the duplicate rules; earlier runs 80 / 57 and 78 / 60); aerial model mAP50 0.995 |
+| 360-degree rig | `bash scripts/run_cam360.sh` | detector mAP50 0.992; with 20 detections per camera (`min_hits` 80): reward 87 vs 87 with one camera, targets found 3.9 vs 3.8, 0.1 false target per world vs 0, location error 7 vs 14 cm; robot-node CPU 187% vs 83% of one core |
+| Embedded resource profiles | `bash scripts/run_embedded.sh "desktop jetson pi pi_tuned" "201 202 203"` | targets found 4.0 / 3.7 / 1.7 / 2.0 of 4; 0 safety violations in every profile (repeated 2026-12-06, 20 E-STOP trials per profile) |
 | Software reuse | `python3 scripts/compute_reuse.py` | rover 80.4%, drone 89.4% (with supervisory layer) |
 
 Summaries: `python3 scripts/summarize_results.py` (writes `results/summary.csv`), `score_value.py`,
@@ -123,9 +124,10 @@ Summaries: `python3 scripts/summarize_results.py` (writes `results/summary.csv`)
 
 Caveats for these experiments:
 - `value-bench` overwrites the official `vm_*` results; `git checkout -- results/` restores them.
-- The 360-degree rig was repeated on 2026-12-05 with the corrected camera pose (new dataset, training and missions). The first detector, trained on shifted labels, had reached mAP50 0.63. The rig now confirms about one false target per world; the cause has not been analysed.
-- The adaptive exploration mode has single runs only, no benchmark (seed 1: 3 of 3 targets in 145 s). Seed 7 repeated on 2026-12-05 with `merge_m`: all 3 targets reached (50 of 50 points against ground truth), but the mission counted 60, because the cube was confirmed twice about 0.7 m apart; `merge_m` merges different classes only.
-- The embedded profiles were measured before `merge_m` and have not been repeated.
+- The 360-degree rig was repeated on 2026-12-05 with the corrected camera pose (new dataset and training; the first detector, trained on shifted labels, had reached mAP50 0.63). With the single-camera threshold of 20 detections the rig confirmed one false target per world (reward 82, counted 98). The threshold is now 20 per camera; this rule was chosen after seeing the false targets on the same ten worlds, so it has no independent test. The compute figures are from 2026-12-05.
+- The adaptive benchmark is one run per world; the fixed-procedure runs it is compared with are those of 2026-12-05.
+- Seed 7 (YOLO, SLAM, adaptive) counted 60 points where 50 exist in two earlier runs: first a cylinder also confirmed as a cube (fixed by `merge_m`), then the cube confirmed twice about 0.6 m apart (fixed by `dup_m`). With both rules: 3 targets, 50 of 50 points, 146 s.
+- The rover value bench was not repeated after the same-class rule (`dup_m`); applied offline to the saved runs, the rule leaves every rover run's target list unchanged.
 - The embedded profiles are Linux cgroup limits on the laptop, not real boards.
 
 [PAPER.md](PAPER.md) and [FINAL_REPORT.pdf](FINAL_REPORT.pdf) discuss these results.

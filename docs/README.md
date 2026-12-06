@@ -35,6 +35,7 @@ Everything about the project in one place. UARC (Universal AI Robotic Controller
 | Safety violations in 85+ control trials | 0 |
 | Demonstration missions | 52 of 52 completed |
 | YOLO11n on unseen worlds | precision 0.944, recall 0.979, shape accuracy 98.1% |
-| Value-aware vs nearest-first planner (of 112 points) | rover 87 vs 71, drone 78 vs 60 |
+| Value-aware vs nearest-first planner (of 112 points) | rover 87 vs 71, drone 84 vs 63 |
+| Adaptive vs fixed exploration (rover, of 112 points) | 106 vs 87 |
 
 The numbers come from `results/` and are explained in [PAPER.md](PAPER.md). All of them are simulation results (Gazebo Harmonic + PX4 v1.17 SITL).

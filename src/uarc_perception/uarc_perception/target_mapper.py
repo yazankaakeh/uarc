@@ -28,6 +28,8 @@ from std_msgs.msg import String
 
 from uarc_interfaces.msg import DetectionArray, RobotState
 
+from uarc_perception.track_logic import filter_confirmed
+
 REWARD = {'cube': 10, 'cylinder': 20, 'sphere': 50}
 HALF = {'cube': 0.20, 'cylinder': 0.20, 'sphere': 0.25, 'red_target': 0.20}
 
@@ -45,6 +47,7 @@ class TargetMapper(Node):
         self.declare_parameter('min_views', 2)          # distinct robot positions >= view_sep_m apart
         self.declare_parameter('view_sep_m', 0.5)
         self.declare_parameter('merge_m', 0.4)          # two classes at one place = one object (0 = off)
+        self.declare_parameter('dup_m', 0.7)            # one class twice at one place = one object (0 = off)
         # size check: the camera alone gives a rough range from the box width (known object size);
         # a lidar range that disagrees (beam hit an occluder in front) is rejected
         self.declare_parameter('size_check', True)
@@ -161,13 +164,9 @@ class TargetMapper(Node):
     def _publish(self):
         conf = [t for t in self.tracks if t['hits'] >= self.get_parameter('min_hits').value
                 and len(t['views']) >= self.get_parameter('min_views').value]
-        # one object classified as two shapes (a cylinder can look like a cube from one side) gives
-        # two confirmed tracks at the same place, i.e. its reward twice: publish only the one seen
-        # more often. Two real objects cannot be this close (they are 0.4-0.5 m wide).
-        m = self.get_parameter('merge_m').value
-        keep = [t for t in conf if not any(
-            o is not t and o['label'] != t['label'] and math.hypot(o['x'] - t['x'], o['y'] - t['y']) < m
-            and (o['hits'], -o['id']) > (t['hits'], -t['id']) for o in conf)]
+        # one object must give one target: a second confirmed track at the same place (another
+        # shape, or the same shape located twice after pose drift) would count its reward twice
+        keep = filter_confirmed(conf, self.get_parameter('merge_m').value, self.get_parameter('dup_m').value)
         out = [dict({k: v for k, v in t.items() if k != 'views'}, x=round(t['x'], 3), y=round(t['y'], 3),
                     conf=round(t['conf'], 2), views=len(t['views'])) for t in keep]
         self.pub.publish(String(data=json.dumps(out)))
