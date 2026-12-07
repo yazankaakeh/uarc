@@ -87,4 +87,4 @@
 |---|---|---|
 | YOLO detections in the test worlds | n/a | The worlds contain no COCO-class objects, so YOLO is measured as an AI **workload** (latency/resources). Target recognition uses the colour baseline |
 | Wheel-odometry navigation | Works but drifts | Default navigation uses simulation ground truth. Wheel+IMU EKF needed for hardware |
-| Temporary NOPASSWD sudo | STILL ACTIVE | User must run `passwd`, then `setup/finalize_security.sh` |
+| Temporary NOPASSWD sudo | REMOVED (checked 2026-12-07) | `/etc/sudoers.d/90-uarc-setup-temp` no longer exists; `sudo -n` is refused |

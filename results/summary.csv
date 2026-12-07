@@ -292,9 +292,9 @@ Detection accuracy [yolo@cuda:0/320] yolo_20261127_211340,recall at 6-max m,rati
 "Localization [wheel] (slam run, 10 missions)",position error,m,1214,0.06181400329489291,0.0124,0.3373,0.0,0.8397,localization
 "Localization [wheel] (slam run, 10 missions)",heading error,deg,1214,1.382521416803954,0.4065,7.808,0.0,10.77,localization
 "Localization [wheel] (slam run, 10 missions)",final error / distance travelled (per mission),%,10,2.7982077167913806,2.0747043615920706,11.251507436687659,1.1316397228637414,11.251507436687659,localization
-"Localization [wheel] (value missions, ground-truth nav, 70 missions)",position error,m,89142,1.407728330080097,0.3428,7.0905,0.0,11.8562,localization
-"Localization [wheel] (value missions, ground-truth nav, 70 missions)",heading error,deg,89142,26.952533093266922,7.129,120.698,0.0,179.959,localization
-"Localization [wheel] (value missions, ground-truth nav, 70 missions)",final error / distance travelled (per mission),%,70,12.935926879182938,10.1697308199107,47.46482520500647,0.8572752548656163,50.81638794548816,localization
+"Localization [wheel] (value missions, ground-truth nav, 70 missions)",position error,m,94899,1.3798833170001792,0.3391,6.8544,0.0,11.8562,localization
+"Localization [wheel] (value missions, ground-truth nav, 70 missions)",heading error,deg,94899,26.72516527044542,7.16,120.704,0.0,179.959,localization
+"Localization [wheel] (value missions, ground-truth nav, 70 missions)",final error / distance travelled (per mission),%,70,12.251316999620624,8.139857387657159,33.63838096928812,0.8572752548656163,50.268019011220545,localization
 "Localization [wheel] (wheel-odom run, 10 missions)",position error,m,1238,0.28568554119547657,0.11069999999999999,1.02,0.0,1.2237,localization
 "Localization [wheel] (wheel-odom run, 10 missions)",heading error,deg,1238,5.918411147011309,6.2225,15.149,0.0,16.544,localization
 "Localization [wheel] (wheel-odom run, 10 missions)",final error / distance travelled (per mission),%,10,10.214131683946347,13.338789825442898,15.495757882740282,0.16873187450566834,15.495757882740282,localization

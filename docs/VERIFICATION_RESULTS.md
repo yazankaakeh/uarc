@@ -35,5 +35,5 @@ Run on 2026-12-06: `python3 -m pytest src -q --ignore=src/external` → **35 pas
 - No hardware: no claim about real sensors, flight safety or battery life.
 - The Control Center's four-camera view was tested with synthetic frames only, not on a running 4-camera simulation.
 - The adaptive benchmark is one run per world.
-- The threshold of 20 detections per camera for the 360-degree rig was chosen after seeing false targets on the same test worlds; it has no independent test. One false target remains in one of ten worlds.
+- The threshold of 20 detections per camera for the 360-degree rig was chosen after seeing false targets on the same test worlds; it has no independent test. The same holds for the rig's short look (stand, turn 45 degrees, stand), measured with one run per world.
 - The rover value bench was not repeated after the same-class rule (`dup_m`); applied offline to the saved runs, the rule leaves every rover run's target list unchanged.
