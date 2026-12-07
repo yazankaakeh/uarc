@@ -134,8 +134,9 @@ class GuiNode(Node):
         with self.lock:
             imgs, dets = dict(self.imgs), dict(self.dets)
         if any(t in imgs and now - imgs[t][1] < 2.0 for t in CAM360):
-            # 360-degree rig: the four cameras as one picture, each with its own detections
-            tiles = []
+            # 360-degree rig: LEFT | FRONT | RIGHT side by side as the robot sees them (one continuous
+            # view of 270 degrees), BACK below the front camera; each camera with its own detections
+            tiles = {}
             for name, topic in (('FRONT', '/camera/image_raw'), ('BACK', CAM360[1]), ('LEFT', CAM360[0]), ('RIGHT', CAM360[2])):
                 e = imgs.get(topic)
                 if e and now - e[1] < 2.0:
@@ -147,9 +148,11 @@ class GuiNode(Node):
                 else:
                     t = np.full((240, 320, 3), 22, np.uint8)
                 cv2.rectangle(t, (0, 0), (319, 239), (40, 46, 54), 1)
-                cv2.putText(t, name, (8, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
-                tiles.append(t)
-            bgr = np.vstack([np.hstack(tiles[0:2]), np.hstack(tiles[2:4])])
+                cv2.putText(t, name, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2, cv2.LINE_AA)
+                tiles[name] = t
+            blank = np.full((240, 320, 3), 22, np.uint8)
+            bgr = np.vstack([np.hstack([tiles['LEFT'], tiles['FRONT'], tiles['RIGHT']]),
+                             np.hstack([blank, tiles['BACK'], blank])])
             return seq, cv2.imencode('.jpg', bgr, [cv2.IMWRITE_JPEG_QUALITY, 75])[1].tobytes()
         bgr = _img_bgr(m)
         if det and time.time() - det['t'] < 0.6:
@@ -775,11 +778,11 @@ button.b:disabled{opacity:.6;cursor:wait}
  <section class="card c6"><h2>Camera <span class="hint" id="camHint"></span></h2>
   <div style="background:#0d1117;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:4/3">
    <img id="cam" src="/api/camera.jpg" style="width:100%;height:100%;object-fit:contain;display:block" alt="camera"></div>
-  <div class="hint" style="margin-top:6px">Live robot camera. Green boxes are the perception detections. With the 360-degree rig the four cameras are shown together.</div></section>
+  <div class="hint" style="margin-top:6px">Live robot camera. Green boxes are the perception detections. With the 360-degree rig: left, front and right side by side as the robot sees them, back below.</div></section>
  <section class="card c6"><h2>Map (top view) <button class="b" style="float:right;padding:3px 9px;font-size:12px" onclick="trail=[]">clear trail</button><span class="seg" id="mview" style="float:right;margin-right:8px"><button data-v="truth">Truth</button><button data-v="robot">Robot's map</button><button class="on" data-v="both">Both</button></span><button class="b" style="float:right;padding:3px 9px;font-size:12px;margin-right:8px" onclick="post('/api/robotmap/reset')">reset map</button></h2>
   <canvas id="map" style="width:100%;aspect-ratio:4/3;background:#0d1117;border:1px solid var(--line);border-radius:8px;display:block"></canvas>
   <div class="legend"><span><i style="background:#e5484d"></i>real target (number = its value)</span><span><i style="background:#f2c14e"></i>target confirmed by the robot</span><span><i style="background:#3fb950"></i>collected</span>
-   <span><i style="border:1.5px dashed #d29922;border-radius:50%"></i>possible sighting: not confirmed, the robot ignores it</span><span><i style="background:#3a4350"></i>obstacle</span>
+   <span><i style="border:2px dashed #b8520a;border-radius:50%"></i>possible sighting: not confirmed, the robot ignores it</span><span><i style="background:#3a4350"></i>obstacle</span>
    <span><i style="border:1.5px solid #4ea1ff;border-radius:50%"></i>place the robot looked around from</span><span><i style="background:#3fb950;height:3px;vertical-align:3px"></i>path driven</span></div>
   <div class="hint" style="margin-top:6px">Hover over anything on the map for an explanation. Grid = 1 m. <b>Truth</b> = the real world (the robot does not know it). <b>Robot's map</b> = only what its lidar has seen (green free, white walls / obstacles, dark = never seen). <span id="rmInfo" class="mono"></span></div></section>
  <section class="card c12"><h2>Scenario <span class="hint">pick a tool, then click on the map</span></h2>
@@ -967,7 +970,7 @@ function drawMap(st){const c=$('#map');if(!c||c.offsetParent===null)return;const
   HOT.push([u,v,Math.max(10,o.sx/2*s),o.reward>0?`<b>Real ${o.kind}, worth ${o.reward} pts</b> (ground truth)<br>The robot does not know it is here until its camera has confirmed it.`:'<b>Obstacle</b> (ground truth)'])}
  for(const p of ((vm&&vm.views)||[])){const[u,v]=P(p[0],p[1]);g.strokeStyle='#4ea1ff';g.lineWidth=1.5;g.beginPath();g.arc(u,v,5,0,7);g.stroke();g.lineWidth=1;
   HOT.push([u,v,9,'<b>Survey point</b><br>The robot stopped here and turned around to look for targets.'])}
- for(const c of ((MAPST&&MAPST.cands)||[])){if(c.hits<3||est.some(t=>Math.hypot(t.x-c.x,t.y-c.y)<0.6))continue;const[u,v]=P(c.x,c.y),hot=chk&&chk.id===c.id;g.strokeStyle=hot?'#f2c14e':'rgba(210,153,34,.5)';g.lineWidth=hot?2:1;g.setLineDash([3,3]);g.beginPath();g.arc(u,v,hot?11:6,0,7);g.stroke();g.setLineDash([]);g.lineWidth=1;
+ for(const c of ((MAPST&&MAPST.cands)||[])){if(c.hits<3||est.some(t=>Math.hypot(t.x-c.x,t.y-c.y)<0.6))continue;const[u,v]=P(c.x,c.y),hot=chk&&chk.id===c.id;g.strokeStyle=hot?'#f2c14e':'#8a3c00';g.lineWidth=2;g.setLineDash([4,3]);g.beginPath();g.arc(u,v,hot?11:7,0,7);g.stroke();g.setLineDash([]);g.lineWidth=1;
   HOT.push([u,v,10,`<b>Possible sighting, not a target</b><br>The camera saw something red here ${c.hits}× from ${c.views} place${c.views>1?'s':''}. It only counts after ${NEED_HITS}× from ${NEED_VIEWS} places, so the robot does not drive to it.<br>`+(hot?'The robot is taking a closer look right now.':'Far or half-hidden objects are often placed wrongly: the lidar measures a wall or an obstacle instead of the object.')])}
  for(const t of est){const[u,v]=P(t.x,t.y);const got=vm&&vm.collected&&vm.collected.includes(t.id);const col=got?'#3fb950':'#f2c14e';const r=9;
   g.fillStyle=col;g.strokeStyle='#1b1400';g.lineWidth=1.5;

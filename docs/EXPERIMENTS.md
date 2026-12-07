@@ -127,6 +127,7 @@ Caveats for these experiments:
 - The 360-degree rig was repeated on 2026-12-05 with the corrected camera pose (new dataset and training; the first detector, trained on shifted labels, had reached mAP50 0.63). With the single-camera threshold of 20 detections the rig confirmed one false target per world (reward 82, counted 98). The threshold is now 20 per camera; this rule was chosen after seeing the false targets on the same ten worlds, so it has no independent test. The compute figures are from 2026-12-05.
 - The adaptive benchmark is one run per world; the fixed-procedure runs it is compared with are those of 2026-12-05.
 - Seed 7 (YOLO, SLAM, adaptive) counted 60 points where 50 exist in two earlier runs: first a cylinder also confirmed as a cube (fixed by `merge_m`), then the cube confirmed twice about 0.6 m apart (fixed by `dup_m`). With both rules: 3 targets, 50 of 50 points, 146 s.
+- Since 2026-12-06 the mission looks around with a short step (stand, turn 45 degrees, stand) instead of a full turn when the 4-camera rig is running (`look:=auto`). The 360-degree rig results above were measured with full turns (`look:=spin`); the short step has not been benchmarked.
 - The rover value bench was not repeated after the same-class rule (`dup_m`); applied offline to the saved runs, the rule leaves every rover run's target list unchanged.
 - The embedded profiles are Linux cgroup limits on the laptop, not real boards.
 

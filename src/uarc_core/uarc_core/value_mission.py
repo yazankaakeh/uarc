@@ -101,6 +101,8 @@ class ValueMission(Node):
         dp('budget_s', 180.0)                  # whole mission, exploration included
         dp('survey', [3.0, -1.5, 6.0, -1.0, 6.0, 3.0, 2.5, 2.5])   # x,y pairs (skipped if unreachable)
         dp('spin_rate', 0.6)
+        dp('look', 'auto')                     # at a survey point: spin (full turn) | step (360 rig) | auto
+        dp('rig_dwell_s', 2.0)                 # 360 rig: stand still this long, turn 45 deg, stand again
         dp('plan_speed', 0.3)                  # m/s used by the planner's time model
         dp('per_goal_s', 4.0)
         dp('default_reward', 10)
@@ -245,10 +247,37 @@ class ValueMission(Node):
             return False
         return bool(self.mstat.get('success'))
 
+    def rig360(self):
+        """True when the survey look should be the short step of the 360-degree rig."""
+        look = self.get_parameter('look').value
+        if look == 'auto':                   # the rig's side cameras are being published
+            return self.count_publishers('/cam360/left/image_raw') > 0
+        return look == 'step'
+
     def spin360(self):
         if self.drone():                 # downward camera: hover still (mapper uses still frames)
             self._mode(ControlMode.MODE_HOLD)
             self._spin(min(self.get_parameter('dwell_s').value, max(0.0, self.left())))
+            return
+        if self.rig360():
+            # four cameras already see all round, so no full turn: stand, turn 45 deg (a target on
+            # the seam between two cameras is cut in both images), stand again
+            dwell, rate = self.get_parameter('rig_dwell_s').value, self.get_parameter('spin_rate').value
+            self._mode(ControlMode.MODE_HOLD)
+            self._spin(min(dwell, max(0.0, self.left())))
+            self._mode(ControlMode.MODE_MANUAL)
+            y0, t = self.state.yaw, time.time()
+            while time.time() - t < 4.0 and self.left() > 0 and rclpy.ok():
+                err = wrap_angle(y0 + math.pi / 4 - self.state.yaw)
+                if abs(err) < 0.08:
+                    break
+                self.yaw_cmd = math.copysign(min(rate, max(0.25, 1.5 * abs(err))), err)
+                rclpy.spin_once(self, timeout_sec=0.05)
+            self.yaw_cmd = 0.0                   # keep the manual link alive while standing still
+            self._spin(min(dwell, max(0.0, self.left())))
+            self.yaw_cmd = None
+            self._mode(ControlMode.MODE_HOLD)
+            self._spin(0.5)
             return
         self._mode(ControlMode.MODE_HOLD)
         self._spin(0.5)
